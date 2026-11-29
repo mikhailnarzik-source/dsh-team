@@ -302,5 +302,37 @@ test('кнопки: единая система из спеки v2', () => {
 
 test('версия плагина поднята на +0.0.1', () => {
   assert.match(PACKAGE.version, /^\d+\.\d+\.\d+$/)
-  assert.equal(PACKAGE.version, '1.1.19')
+  assert.equal(PACKAGE.version, '1.1.20')
+})
+
+test('волна 3 UI: подсказки title и выровненный текст (№21, №37)', () => {
+  // Неочевидные действия объяснены: без title их смысл угадывать.
+  for (const [label, title] of [
+    ['t:refresh', 't:titleRefresh'],
+    ['t:copy', 't:titleCopy'],
+    ['t:clear', 't:titleClear'],
+  ]) {
+    const button = findAll(page, (element) => element.type === 'button' && textsOf(element).join('') === label)[0]
+    assert.ok(button, `кнопка ${label}`)
+    assert.equal(button.props.title, title, `подсказка у ${label}`)
+  }
+
+  const chip = findAll(page, (element) => element.props?.className === 'dsh-team-chip')[0]
+  assert.equal(chip.props.title, 't:titleChipSequential', 'у чипа порядка запуска — пояснение')
+
+  const select = findAll(page, (element) => element.props?.className === 'dsh-team-select')[0]
+  assert.equal(select.props.title, 't:titleTemplate', 'у шаблона — пояснение, что текст правится')
+
+  const area = findAll(page, (element) => element.props?.className === 'dsh-team-area')[0]
+  assert.equal(area.props.title, 't:titleTask', 'у поля задачи — пояснение')
+
+  const parallel = findAll(page, (element) => element.props?.className === 'dsh-team-check')
+    .find((label) => textsOf(label).join('').includes('t:parallelLabel'))
+  assert.equal(parallel.props.title, 't:titleParallel', 'у «Запустить параллельно» — пояснение')
+
+  // Подсказки и длинные абзацы — по ширине, с переносами.
+  assert.match(css, /\.dsh-team-hint\{[^}]*text-align:justify[^}]*hyphens:auto/, 'hint: justify + hyphens')
+  assert.match(css, /\.dsh-team-hint\{[^}]*text-justify:inter-word/, 'hint: inter-word')
+  assert.match(css, /\.dsh-team-head-sub\{[^}]*text-align:justify[^}]*hyphens:auto/, 'подзаголовок шапки: justify')
+  assert.match(css, /\.dsh-team-notice\{[^}]*text-align:justify[^}]*hyphens:auto/, 'уведомление: justify')
 })

@@ -65,6 +65,15 @@ window.__ModuleLoader__.load({
       historyEmpty: 'Copied requests appear here.',
       open: 'Open',
       collapse: 'Collapse',
+      titleRefresh: 'Re-read the request history from browser storage and clear the message',
+      titleCopy: 'Copy the ready request to the clipboard',
+      titleClear: 'Clear the task field and the message',
+      titleChipParallel: 'Helpers run in parallel — this line goes into the ready request',
+      titleChipSequential: 'Helpers run one by one — this line goes into the ready request',
+      titleTemplate: 'The template fills only the task and the roles — the text can be edited after choosing',
+      titleTask: 'Describe the task — the panel will assemble the request for the team',
+      titleParallel: 'Checked — helpers run in parallel; unchecked — one by one. This goes into the request.',
+      titleHistory: 'A click restores the request from history into the fields',
     }
     const ru = {
       title: 'Команда',
@@ -101,6 +110,15 @@ window.__ModuleLoader__.load({
       historyEmpty: 'Скопированные задания появятся здесь.',
       open: 'Открыть',
       collapse: 'Свернуть',
+      titleRefresh: 'Перечитать историю заданий из хранилища браузера и сбросить сообщение',
+      titleCopy: 'Скопировать готовое задание в буфер обмена',
+      titleClear: 'Очистить поле задачи и сообщение',
+      titleChipParallel: 'Помощники запускаются параллельно — эта строка попадёт в готовое задание',
+      titleChipSequential: 'Помощники запускаются по очереди — эта строка попадёт в готовое задание',
+      titleTemplate: 'Шаблон заполняет только задачу и роли — текст можно править после выбора',
+      titleTask: 'Опишите задачу — панель соберёт из неё задание для команды',
+      titleParallel: 'Отмечено — помощники запускаются параллельно, снято — по очереди. Строка попадёт в задание.',
+      titleHistory: 'Клик возвращает задание из истории в поля',
     }
 
     /** Шаблоны заданий: что подставить в поле и какие роли включить. */
@@ -120,7 +138,7 @@ window.__ModuleLoader__.load({
 .dsh-team-head-icon{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;font-size:24px;line-height:1;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);border:1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 34%, transparent)}
 .dsh-team-head-text{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px}
 .dsh-team-head-title{margin:0;font-size:20px;font-weight:600;line-height:26px}
-.dsh-team-head-sub{margin:0;font-size:12.5px;font-weight:400;line-height:18px;color:var(--dsw-alias-label-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dsh-team-head-sub{margin:0;font-size:12.5px;font-weight:400;line-height:18px;color:var(--dsw-alias-label-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:justify;hyphens:auto;text-justify:inter-word}
 .dsh-team-head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .dsh-team-chip{box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:10px;border:1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, transparent);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);color:var(--dsw-alias-label-primary);font-size:12px;font-weight:600;line-height:1;white-space:nowrap;cursor:default}
 .dsh-team-chip-dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-brand-primary)}
@@ -129,7 +147,7 @@ window.__ModuleLoader__.load({
 .dsh-team-card-title{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:600;line-height:20px}
 .dsh-team-card-bar{flex:0 0 auto;width:3px;height:14px;border-radius:2px;background:var(--dsw-alias-brand-primary)}
 .dsh-team-label{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary)}
-.dsh-team-hint{margin:0;font-size:12px;line-height:17px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;margin-top:auto}
+.dsh-team-hint{margin:0;font-size:12px;line-height:17px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;margin-top:auto;text-align:justify;hyphens:auto;text-justify:inter-word}
 .dsh-team-select{box-sizing:border-box;width:100%;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12.5px;color-scheme:inherit;cursor:pointer}
 .dsh-team-area{box-sizing:border-box;display:block;width:100%;min-height:80px;max-height:220px;padding:8px 10px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12.5px;line-height:18px;resize:vertical;overflow-y:auto}
 .dsh-team-select:focus-visible,.dsh-team-area:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
@@ -159,7 +177,7 @@ window.__ModuleLoader__.load({
 .dsh-team-history-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px 12px;border:1px dashed var(--dsw-alias-border-l2);border-radius:10px;background:color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);text-align:center}
 .dsh-team-history-empty-icon{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;font-size:16px;line-height:1;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent)}
 .dsh-team-history-empty-text{margin:0;max-width:100%;font-size:12.5px;line-height:18px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
-.dsh-team-notice{font-size:12.5px;line-height:18px;color:var(--dsw-alias-label-secondary)}
+.dsh-team-notice{font-size:12.5px;line-height:18px;color:var(--dsw-alias-label-secondary);text-align:justify;hyphens:auto;text-justify:inter-word}
 @media (max-width:900px){.dsh-team-grid{grid-template-columns:1fr}}
 @media (max-width:640px){.dsh-team-page{padding:18px 16px !important;padding-bottom:24px !important}.dsh-team-head-actions{margin-left:0;width:100%;justify-content:flex-start}.dsh-team-btn{max-width:100%}}
 @media (max-width:480px){.dsh-team-page{padding:14px 12px !important;padding-bottom:20px !important}.dsh-team-head{gap:10px}.dsh-team-head-icon{width:44px;height:44px;border-radius:12px;font-size:20px}.dsh-team-head-title{font-size:18px;line-height:24px}.dsh-team-head-actions{gap:8px}.dsh-team-btn{width:100%;max-width:100%}.dsh-team-history-row{padding:9px 10px;gap:8px}.dsh-team-history-time{flex-basis:40px;width:40px}}
@@ -319,10 +337,10 @@ window.__ModuleLoader__.load({
         setNotice('')
       }
 
-      const checkbox = (checked, onChange, label) =>
+      const checkbox = (checked, onChange, label, title) =>
         h(
           'label',
-          { className: 'dsh-team-check' },
+          { className: 'dsh-team-check', title: title },
           h('input', { type: 'checkbox', checked, onChange: (event) => onChange(event.target.checked) }),
           h('span', null, label),
         )
@@ -365,13 +383,17 @@ window.__ModuleLoader__.load({
             { className: 'dsh-team-head-actions' },
             h(
               'span',
-              { className: 'dsh-team-chip', role: 'status' },
+              {
+                className: 'dsh-team-chip',
+                role: 'status',
+                title: parallel ? t('titleChipParallel') : t('titleChipSequential'),
+              },
               h('span', { className: 'dsh-team-chip-dot' }),
               parallel ? t('chipParallel') : t('chipSequential'),
             ),
             h(
               'button',
-              { type: 'button', className: 'dsh-team-btn is-small', onClick: refresh },
+              { type: 'button', className: 'dsh-team-btn is-small', title: t('titleRefresh'), onClick: refresh },
               t('refresh'),
             ),
           ),
@@ -387,6 +409,7 @@ window.__ModuleLoader__.load({
               {
                 className: 'dsh-team-select',
                 value: template,
+                title: t('titleTemplate'),
                 'aria-label': t('templateLabel'),
                 onChange: (event) => chooseTemplate(event.target.value),
               },
@@ -412,6 +435,7 @@ window.__ModuleLoader__.load({
           h('textarea', {
             className: 'dsh-team-area',
             placeholder: t('taskPlaceholder'),
+            title: t('titleTask'),
             'aria-label': t('taskLabel'),
             value: task,
             onChange: (event) => setTask(event.target.value),
@@ -419,7 +443,7 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'dsh-team-checks' },
-            checkbox(parallel, setParallel, t('parallelLabel')),
+            checkbox(parallel, setParallel, t('parallelLabel'), t('titleParallel')),
           ),
         ),
         h(
@@ -429,12 +453,13 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'dsh-team-row' },
-            h('button', { type: 'button', className: 'dsh-team-btn is-primary', onClick: () => void copy() }, t('copy')),
+            h('button', { type: 'button', className: 'dsh-team-btn is-primary', title: t('titleCopy'), onClick: () => void copy() }, t('copy')),
             h(
               'button',
               {
                 type: 'button',
                 className: 'dsh-team-btn',
+                title: t('titleClear'),
                 onClick: () => {
                   setTask('')
                   setNotice('')
@@ -467,6 +492,7 @@ window.__ModuleLoader__.load({
                       className: 'dsh-team-history-row',
                       onClick: () => restore(entry),
                       title: entry.task,
+                      'aria-label': `${t('titleHistory')}: ${entry.task}`,
                     },
                     h('span', { className: 'dsh-team-history-time' }, formatClock(entry.at)),
                     h('span', { className: 'dsh-team-history-text' }, entry.task),
