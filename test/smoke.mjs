@@ -177,14 +177,31 @@ assert.equal(refresh.props.className, 'dsh-team-btn is-small')
 
 // Карточки-секции: шаблон, роли, задача, готовое задание, история.
 const cards = find(page, (element) => String(element.props.className ?? '').startsWith('dsh-team-card') && element.type === 'section')
-assert.equal(cards.length, 5, 'пять карточек-секций')
+assert.equal(cards.length, 6, 'шесть карточек-секций')
 const cardTitles = find(page, (element) => element.props.className === 'dsh-team-card-title').map((element) => texts(element).join(''))
 assert.ok(cardTitles.includes('dshTeam.templateLabel'))
+assert.ok(cardTitles.includes('dshTeam.templatesLabel'))
 assert.ok(cardTitles.includes('dshTeam.rolesLabel'))
 assert.ok(cardTitles.includes('dshTeam.taskLabel'))
 assert.ok(cardTitles.includes('dshTeam.previewLabel'))
 assert.ok(cardTitles.includes('dshTeam.historyLabel'))
-assert.equal(find(page, (element) => element.props.className === 'dsh-team-card-bar').length, 5, 'полоска у каждого заголовка')
+assert.equal(find(page, (element) => element.props.className === 'dsh-team-card-bar').length, 6, 'полоска у каждого заголовка')
+
+// Библиотека шаблонов: 4 карточки, у каждой шаги, поля и две кнопки.
+assert.ok(Array.isArray(exported.TASK_TEMPLATES))
+assert.equal(exported.TASK_TEMPLATES.length, 4)
+const tiles = find(page, (element) => element.props.className === 'dsh-team-template')
+assert.equal(tiles.length, 4, 'четыре карточки шаблонов')
+for (const tile of tiles) {
+  assert.equal(find(tile, (element) => element.props.className === 'dsh-team-template-step').length, 4, 'четыре шага')
+  assert.equal(find(tile, (element) => element.props.className === 'dsh-team-template-field').length, 3, 'три поля')
+  const actions = find(tile, (element) => element.type === 'button' && String(element.props.className ?? '').startsWith('dsh-team-btn'))
+  assert.equal(actions.length, 2, 'создать и скопировать')
+}
+assert.match(
+  exported.renderTemplate(exported.TASK_TEMPLATES[0], { workspace: 'E:\\work', plugin: 'dsh-team', date: '2026-11-29' }),
+  /^# Аудит архитектуры: E:\\work/,
+)
 
 // Все поля и кнопки на месте.
 const select = find(page, (element) => element.props.className === 'dsh-team-select')[0]

@@ -74,6 +74,48 @@ window.__ModuleLoader__.load({
       titleTask: 'Describe the task — the panel will assemble the request for the team',
       titleParallel: 'Checked — helpers run in parallel; unchecked — one by one. This goes into the request.',
       titleHistory: 'A click restores the request from history into the fields',
+      templatesLabel: 'Task templates',
+      templatesHint: 'Ready-made tasks for common scenarios: fill in the values and create the task. The text stays editable — it is an ordinary task.',
+      templateValuesLabel: 'Values to substitute',
+      templateValuesHint: 'Empty fields stay as {workspace} and {plugin} — you can fill them in by hand.',
+      workspaceLabel: 'Workspace',
+      workspacePlaceholder: 'for example: D:\\Projects\\app',
+      pluginLabel: 'Plugin',
+      pluginPlaceholder: 'for example: dsh-team',
+      dateAutoLabel: 'Date',
+      createFromTemplate: 'Create task from template',
+      copyTemplate: 'Copy',
+      templateCreated: 'The task was created from the template — check the text and add details.',
+      templateCopied: 'Template copied — paste it into the message field',
+      titleTemplates: 'Four ready templates: architecture audit, plugin release, new device, incident',
+      titleWorkspace: 'The workspace path is substituted for {workspace}',
+      titlePlugin: 'The plugin name is substituted for {plugin}',
+      titleCreateFromTemplate: 'Fill the task field with this template and apply its roles',
+      titleCopyTemplate: 'Copy the template text with the current values to the clipboard',
+      taskAuditTitle: 'Architecture audit',
+      taskAuditDesc: 'Map the layers, find risks and gaps in the tests, propose a plan — without changing the code.',
+      taskAuditStep1: 'Map files, entry points and imports',
+      taskAuditStep2: 'Check layer boundaries and duplication',
+      taskAuditStep3: 'Find at least five risks: file and line',
+      taskAuditStep4: 'Report: priorities P0–P2 and the fix plan',
+      taskReleaseTitle: 'Plugin release',
+      taskReleaseDesc: 'Check the version, package, tests and diff, then prepare the release and rollback.',
+      taskReleaseStep1: 'Synchronise the version and package files[]',
+      taskReleaseStep2: 'Run node --check and the full test suite',
+      taskReleaseStep3: 'Review the diff: no secrets or debug logs',
+      taskReleaseStep4: 'Report: version, changes, rollback',
+      taskNewDeviceTitle: 'New device',
+      taskNewDeviceDesc: 'Restore DSH from the archive on a new computer and prove nothing was lost.',
+      taskNewDeviceStep1: 'Back up sessions, storages and the profile',
+      taskNewDeviceStep2: 'Restore secrets only from the vault',
+      taskNewDeviceStep3: 'Check sync marks before enabling the mirror',
+      taskNewDeviceStep4: 'Run the checklist: plugins, sync, vault, token',
+      taskIncidentTitle: 'Incident review',
+      taskIncidentDesc: 'Find the root cause instead of treating the symptom: facts first, then one hypothesis, then a fix.',
+      taskIncidentStep1: 'Record the symptoms and the exact error text',
+      taskIncidentStep2: 'Collect logs, versions and recent changes',
+      taskIncidentStep3: 'Reproduce on the shortest step, one hypothesis',
+      taskIncidentStep4: 'Report: cause, fix, prevention test',
     }
     const ru = {
       title: 'Команда',
@@ -119,6 +161,48 @@ window.__ModuleLoader__.load({
       titleTask: 'Опишите задачу — панель соберёт из неё задание для команды',
       titleParallel: 'Отмечено — помощники запускаются параллельно, снято — по очереди. Строка попадёт в задание.',
       titleHistory: 'Клик возвращает задание из истории в поля',
+      templatesLabel: 'Шаблоны задач',
+      templatesHint: 'Готовые задания для частых сценариев: заполните значения и создайте задачу. Текст остаётся правимым — это обычная задача.',
+      templateValuesLabel: 'Значения для подстановки',
+      templateValuesHint: 'Пустые поля останутся как {workspace} и {plugin} — их можно дописать вручную.',
+      workspaceLabel: 'Рабочая папка',
+      workspacePlaceholder: 'например: D:\\Projects\\app',
+      pluginLabel: 'Плагин',
+      pluginPlaceholder: 'например: dsh-team',
+      dateAutoLabel: 'Дата',
+      createFromTemplate: 'Создать задачу из шаблона',
+      copyTemplate: 'Скопировать',
+      templateCreated: 'Задача создана из шаблона — проверьте текст и дополните.',
+      templateCopied: 'Шаблон скопирован — вставьте в поле ввода',
+      titleTemplates: 'Четыре готовых шаблона: аудит архитектуры, релиз плагина, новое устройство, разбор сбоя',
+      titleWorkspace: 'Путь к рабочей папке подставится вместо {workspace}',
+      titlePlugin: 'Имя плагина подставится вместо {plugin}',
+      titleCreateFromTemplate: 'Заполнить поле задачи этим шаблоном и включить его роли',
+      titleCopyTemplate: 'Скопировать текст шаблона с текущими значениями в буфер обмена',
+      taskAuditTitle: 'Аудит архитектуры',
+      taskAuditDesc: 'Разобрать слои, найти риски и пробелы в тестах, предложить план — без правок кода.',
+      taskAuditStep1: 'Карта файлов, точек входа и импортов',
+      taskAuditStep2: 'Границы слоёв и дублирование',
+      taskAuditStep3: 'Не менее пяти рисков: файл и строка',
+      taskAuditStep4: 'Отчёт: приоритеты P0–P2 и план правок',
+      taskReleaseTitle: 'Релиз плагина',
+      taskReleaseDesc: 'Сверить версию, пакет, тесты и дифф, подготовить релиз и откат.',
+      taskReleaseStep1: 'Версия и поля пакета, files[]',
+      taskReleaseStep2: 'node --check и полный прогон тестов',
+      taskReleaseStep3: 'Дифф: без секретов и отладочных логов',
+      taskReleaseStep4: 'Отчёт: версия, изменения, откат',
+      taskNewDeviceTitle: 'Новое устройство',
+      taskNewDeviceDesc: 'Развернуть DSH из архива на новом компьютере и доказать, что ничего не потерялось.',
+      taskNewDeviceStep1: 'Бэкап сессий, storages и профиля',
+      taskNewDeviceStep2: 'Секреты только из сейфа',
+      taskNewDeviceStep3: 'Сверить метки, потом включать зеркало',
+      taskNewDeviceStep4: 'Чек-лист: плагины, синхронизация, сейф, токен',
+      taskIncidentTitle: 'Разбор сбоя',
+      taskIncidentDesc: 'Найти первопричину, а не лечить симптом: сначала факты, потом одна гипотеза, потом фикс.',
+      taskIncidentStep1: 'Симптомы и дословный текст ошибки',
+      taskIncidentStep2: 'Логи, версии и последние изменения',
+      taskIncidentStep3: 'Воспроизвести коротким шагом, одна гипотеза',
+      taskIncidentStep4: 'Отчёт: причина, фикс, тест-профилактика',
     }
 
     /** Шаблоны заданий: что подставить в поле и какие роли включить. */
@@ -129,6 +213,196 @@ window.__ModuleLoader__.load({
       { id: 'research', labelKey: 'templateResearch', seedKey: 'researchSeed', roles: { researcher: true, doer: false, checker: false }, parallel: true },
       { id: 'tests', labelKey: 'templateTests', seedKey: 'testsSeed', roles: { researcher: false, doer: true, checker: true }, parallel: false },
     ]
+
+    /* PROMPTS_BLOCK_START */
+    /* Тексты шаблонов задач вшиваются из prompts/*.md скриптом
+       tools/build-prompts.mjs — файлы и строки не расходятся. */
+    const TASK_PROMPTS = {
+      audit: `# Аудит архитектуры: {workspace}
+
+Дата: {date}. Рабочая папка: {workspace}. Плагин/проект: {plugin}.
+
+Цель: понять, как устроен код, и найти риски. В этом задании ничего не правим — только читаем, проверяем и отчитываемся.
+
+## Что сделать
+
+- [ ] Собрать карту файлов и точек входа: какие слои есть (host, client, lib, test), кто кого импортирует. Начать с package.json, index.js, client.js, README и DETAIL.
+- [ ] Проверить границы слоёв: нет ли браузерного кода в host-части, дублирования логики, циклических импортов и «мёртвых» экспортов.
+- [ ] Пройти по швам: конфиг, маршруты и слоты, хранение, обработка ошибок, пустые состояния, локали.
+- [ ] Найти не менее пяти рисков. Для каждого: файл и строка, чем грозит пользователю, как исправить.
+- [ ] Посмотреть тесты: что покрыто, каких сценариев не хватает. Тесты не писать — только список пробелов.
+
+## Критерии готовности
+
+- Таблица рисков с приоритетами: P0 — ломает работу, P1 — заметно мешает, P2 — мелочь.
+- План правок на одну-две итерации, без переписывания с нуля.
+- Явно указано, что проверено и чем: чтение кода, прогон тестов, живой запуск.
+
+## Отчёт
+
+Коротко: структура слоёв, риски по приоритетам, пробелы в тестах, план. Без общих слов и без правок кода.
+`,
+      release: `# Релиз плагина: {plugin}
+
+Дата: {date}. Рабочая папка: {workspace}. Плагин: {plugin}.
+
+Цель: выпустить релиз без сюрпризов и без потери уже сделанного.
+
+## Что сделать
+
+- [ ] Сверить версию: package.json — единая semver, ровно +0.0.1 к текущей; в README, DETAIL и локалях нет противоречащей версии.
+- [ ] Проверить package.json: files[] включает всё нужное (client.js, index.js, prompts, locale, docs, test), нет BOM, поля engines и dsh.bundle.patch на месте.
+- [ ] Синтаксис и тесты: node --check для всех .js и .mjs, полный прогон тестов. Записать, сколько тестов было и стало, все ли зелёные.
+- [ ] Просмотреть дифф: только заявленные файлы, нет секретов, абсолютных путей и отладочных console.log.
+- [ ] Обновить README и DETAIL по изменениям; если менялся интерфейс — обновить скриншоты.
+- [ ] Подготовить короткий отчёт: что вошло в релиз, как откатить, что проверить после установки.
+
+## Критерии готовности
+
+- Версия поднята, тесты зелёные, node --check чистый, дифф просмотрен.
+- Указан точный список изменений и способ отката.
+- Нет коммита и публикации, если владелец не просил: релиз выпускает владелец.
+
+## Отчёт
+
+Коротко: версия до и после, что вошло, результаты тестов, риски, что осталось за рамками релиза.
+`,
+      'new-device': `# Перенос DSH на новое устройство: {workspace}
+
+Дата: {date}. Рабочая папка: {workspace}. Проверяемый плагин: {plugin}.
+
+Цель: развернуть DeepSeek Harness на новом компьютере из архива и проверить, что ничего не потерялось.
+
+## Что сделать
+
+- [ ] До переноса сделать бэкап: sessions, storages, профиль, настройки плагинов. Проверить, что архив не пустой и открывается.
+- [ ] Сверить окружение: Node 24, версия DSH, список плагинов и их версий на старом и новом устройстве.
+- [ ] Секреты восстановить только из сейфа DSH или credential store; в репозиторий, документацию и логи их не писать.
+- [ ] Синхронизацию подключать осторожно: не запускать старое зеркало, пока в tombstones есть метки на живые сессии. Сначала сверить метки с существующими сессиями.
+- [ ] Прогнать проверки после переноса: включены ли плагины, состояние синхронизации, сейф, GitHub-токен, история расходов, открывается ли рабочая папка.
+- [ ] Заполнить чек-лист «устройство готово»: новая сессия видна на обоих устройствах, очередь синхронизации пуста, в логе DSH нет ошибок.
+
+## Критерии готовности
+
+- Ни одна сессия не удалена и не перезаписана при переносе.
+- Секретов нет в файлах, документах и диффе.
+- Список «что перенесено, что проверено, что осталось» приложен к отчёту.
+
+## Отчёт
+
+Коротко: что перенесено, результаты каждой проверки, найденные расхождения, оставшиеся шаги. DSH без явной просьбы не перезапускать.
+`,
+      incident: `# Разбор сбоя: {plugin}
+
+Дата: {date}. Рабочая папка: {workspace}. Место сбоя: {plugin}.
+
+Цель: найти причину и не лечить вслепую. Сначала факты, потом гипотеза, потом фикс.
+
+## Что сделать
+
+- [ ] Зафиксировать симптомы: что ожидали, что получили, когда началось, повторяется ли. Текст ошибки и скриншот — дословно, без пересказа.
+- [ ] Собрать факты: последние логи DSH и плагина, версии, недавние изменения (git diff, git log), состояние данных и очередей.
+- [ ] Локализовать: воспроизвести на самом коротком шаге. Сформулировать одну гипотезу и проверить её одним экспериментом.
+- [ ] Найти первопричину, а не только симптом: почему это не поймали тесты и проверки.
+- [ ] Предложить фикс и тест, который его закрепляет. Отдельно перечислить, что не трогать и чем рискуем.
+- [ ] Записать вывод: причина, исправление, профилактика — тест, проверка или правило.
+
+## Критерии готовности
+
+- Есть воспроизведение или явное объяснение, почему воспроизвести нельзя.
+- Указаны файл и строка первопричины, а не только место падения.
+- Предложен минимальный фикс и тест, который упал бы до него.
+
+## Отчёт
+
+Коротко: симптомы, причина, фикс, профилактика. Не менять данные сессий и не удалять карантин без явного разрешения.
+`,
+    }
+    /* PROMPTS_BLOCK_END */
+
+    /**
+     * Библиотека шаблонов задач (идея 8): четыре частых сценария.
+     * prompt — полный текст из prompts/*.md; поля в фигурных скобках
+     * подставляет renderTemplate. stepKeys — короткий чек-лист для карточки.
+     */
+    const TASK_TEMPLATES = [
+      {
+        id: 'audit',
+        icon: '🧭',
+        titleKey: 'taskAuditTitle',
+        descKey: 'taskAuditDesc',
+        stepKeys: ['taskAuditStep1', 'taskAuditStep2', 'taskAuditStep3', 'taskAuditStep4'],
+        fields: ['workspace', 'plugin', 'date'],
+        roles: { researcher: true, doer: false, checker: true },
+        parallel: true,
+        prompt: TASK_PROMPTS.audit,
+      },
+      {
+        id: 'release',
+        icon: '🚀',
+        titleKey: 'taskReleaseTitle',
+        descKey: 'taskReleaseDesc',
+        stepKeys: ['taskReleaseStep1', 'taskReleaseStep2', 'taskReleaseStep3', 'taskReleaseStep4'],
+        fields: ['workspace', 'plugin', 'date'],
+        roles: { researcher: true, doer: true, checker: true },
+        parallel: false,
+        prompt: TASK_PROMPTS.release,
+      },
+      {
+        id: 'new-device',
+        icon: '💻',
+        titleKey: 'taskNewDeviceTitle',
+        descKey: 'taskNewDeviceDesc',
+        stepKeys: ['taskNewDeviceStep1', 'taskNewDeviceStep2', 'taskNewDeviceStep3', 'taskNewDeviceStep4'],
+        fields: ['workspace', 'plugin', 'date'],
+        roles: { researcher: true, doer: false, checker: true },
+        parallel: false,
+        prompt: TASK_PROMPTS['new-device'],
+      },
+      {
+        id: 'incident',
+        icon: '🚨',
+        titleKey: 'taskIncidentTitle',
+        descKey: 'taskIncidentDesc',
+        stepKeys: ['taskIncidentStep1', 'taskIncidentStep2', 'taskIncidentStep3', 'taskIncidentStep4'],
+        fields: ['workspace', 'plugin', 'date'],
+        roles: { researcher: true, doer: true, checker: true },
+        parallel: true,
+        prompt: TASK_PROMPTS.incident,
+      },
+    ]
+
+    /** Сегодняшняя дата в локальной зоне: ГГГГ-ММ-ДД. */
+    function todayIso() {
+      const now = new Date()
+      const pad = (value) => String(value).padStart(2, '0')
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+    }
+
+    /**
+     * Подставить значения в текст шаблона: {workspace}, {plugin}, {date}.
+     * Пустое значение не заменяется — плейсхолдер остаётся, его допишут вручную.
+     */
+    function renderTemplate(template, values = {}) {
+      const text = typeof template === 'string' ? template : String(template?.prompt ?? '')
+      const workspace = String(values.workspace ?? '').trim()
+      const plugin = String(values.plugin ?? '').trim()
+      const date = String(values.date ?? '').trim() || todayIso()
+      const map = { workspace, plugin, date }
+      return text.replace(/\{(workspace|plugin|date)\}/g, (match, key) => {
+        const value = map[key]
+        return value === '' ? match : value
+      })
+    }
+
+    /** Что делает «Создать задачу из шаблона»: текст задания, роли и порядок запуска. */
+    function buildTemplateTask(template, values = {}) {
+      return {
+        task: renderTemplate(template, values),
+        roles: { ...template.roles },
+        parallel: template.parallel,
+      }
+    }
 
     /** Общий каркас страницы и элементов управления. */
     const CSS = `
@@ -177,10 +451,30 @@ window.__ModuleLoader__.load({
 .dsh-team-history-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px 12px;border:1px dashed var(--dsw-alias-border-l2);border-radius:10px;background:color-mix(in srgb, var(--dsw-alias-label-primary) 3%, transparent);text-align:center}
 .dsh-team-history-empty-icon{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;font-size:16px;line-height:1;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent)}
 .dsh-team-history-empty-text{margin:0;max-width:100%;font-size:12.5px;line-height:18px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
+.dsh-team-values{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;min-width:0}
+.dsh-team-value{display:flex;flex-direction:column;gap:4px;flex:1 1 220px;min-width:0}
+.dsh-team-value-label{font-size:12px;font-weight:600;line-height:16px;color:var(--dsw-alias-label-secondary);overflow-wrap:normal;word-break:normal}
+.dsh-team-input{box-sizing:border-box;width:100%;min-width:0;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12.5px}
+.dsh-team-input:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dsh-team-value-date{display:inline-flex;flex-direction:column;gap:4px;flex:0 0 auto;min-width:0}
+.dsh-team-value-date-text{display:inline-flex;align-items:center;box-sizing:border-box;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--dsw-alias-border-l2);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dsh-team-template-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 320px), 1fr));gap:12px;align-items:stretch;min-width:0}
+.dsh-team-template{display:flex;flex-direction:column;gap:10px;box-sizing:border-box;min-width:0;padding:14px;border-radius:14px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);transition:border-color .12s ease,background-color .12s ease}
+.dsh-team-template:hover{border-color:var(--dsw-alias-border-l3)}
+.dsh-team-template-head{display:flex;align-items:center;gap:8px;min-width:0}
+.dsh-team-template-icon{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;font-size:15px;line-height:1;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);border:1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, transparent)}
+.dsh-team-template-title{margin:0;min-width:0;font-size:13.5px;font-weight:600;line-height:18px;overflow-wrap:normal;word-break:normal;hyphens:auto}
+.dsh-team-template-desc{margin:0;font-size:12px;line-height:17px;color:var(--dsw-alias-label-secondary);text-align:justify;hyphens:auto;text-justify:inter-word}
+.dsh-team-template-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.dsh-team-template-step{position:relative;margin:0;padding-left:18px;min-width:0;font-size:12px;line-height:17px;color:var(--dsw-alias-label-primary)}
+.dsh-team-template-step::before{content:'✓';position:absolute;left:0;top:0;font-size:11px;font-weight:700;line-height:17px;color:var(--dsw-alias-brand-primary)}
+.dsh-team-template-fields{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.dsh-team-template-field{box-sizing:border-box;display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+.dsh-team-template-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
 .dsh-team-notice{font-size:12.5px;line-height:18px;color:var(--dsw-alias-label-secondary);text-align:justify;hyphens:auto;text-justify:inter-word}
 @media (max-width:900px){.dsh-team-grid{grid-template-columns:1fr}}
-@media (max-width:640px){.dsh-team-page{padding:18px 16px !important;padding-bottom:24px !important}.dsh-team-head-actions{margin-left:0;width:100%;justify-content:flex-start}.dsh-team-btn{max-width:100%}}
-@media (max-width:480px){.dsh-team-page{padding:14px 12px !important;padding-bottom:20px !important}.dsh-team-head{gap:10px}.dsh-team-head-icon{width:44px;height:44px;border-radius:12px;font-size:20px}.dsh-team-head-title{font-size:18px;line-height:24px}.dsh-team-head-actions{gap:8px}.dsh-team-btn{width:100%;max-width:100%}.dsh-team-history-row{padding:9px 10px;gap:8px}.dsh-team-history-time{flex-basis:40px;width:40px}}
+@media (max-width:640px){.dsh-team-page{padding:18px 16px !important;padding-bottom:24px !important}.dsh-team-head-actions{margin-left:0;width:100%;justify-content:flex-start}.dsh-team-btn{max-width:100%}.dsh-team-value{flex-basis:100%}.dsh-team-template-actions .dsh-team-btn{flex:1 1 auto}}
+@media (max-width:480px){.dsh-team-page{padding:14px 12px !important;padding-bottom:20px !important}.dsh-team-head{gap:10px}.dsh-team-head-icon{width:44px;height:44px;border-radius:12px;font-size:20px}.dsh-team-head-title{font-size:18px;line-height:24px}.dsh-team-head-actions{gap:8px}.dsh-team-btn{width:100%;max-width:100%}.dsh-team-history-row{padding:9px 10px;gap:8px}.dsh-team-history-time{flex-basis:40px;width:40px}.dsh-team-value-date{width:100%}.dsh-team-value-date-text{width:100%;justify-content:center}.dsh-team-template-grid{grid-template-columns:1fr}}
 `
 
     let translate = (key) => key
@@ -283,6 +577,72 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /**
+     * Карточка одного шаблона: название, описание, чек-лист шагов, поля
+     * подстановки и две кнопки — создать задачу или скопировать текст.
+     */
+    function TemplateTile({ item, t, onCreate, onCopy }) {
+      const title = t(item.titleKey)
+      const fieldTitle = (field) => {
+        if (field === 'workspace') return t('titleWorkspace')
+        if (field === 'plugin') return t('titlePlugin')
+        return t('dateAutoLabel')
+      }
+      return h(
+        'article',
+        { className: 'dsh-team-template', 'data-template': item.id },
+        h(
+          'div',
+          { className: 'dsh-team-template-head' },
+          h('span', { className: 'dsh-team-template-icon', 'aria-hidden': 'true' }, item.icon),
+          h('h3', { className: 'dsh-team-template-title' }, title),
+        ),
+        h('p', { className: 'dsh-team-template-desc' }, t(item.descKey)),
+        h(
+          'ul',
+          { className: 'dsh-team-template-steps' },
+          ...item.stepKeys.map((key) => h('li', { key, className: 'dsh-team-template-step' }, t(key))),
+        ),
+        h(
+          'div',
+          { className: 'dsh-team-template-fields' },
+          ...item.fields.map((field) =>
+            h(
+              'code',
+              { key: field, className: 'dsh-team-template-field', title: fieldTitle(field) },
+              `{${field}}`,
+            ),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'dsh-team-template-actions' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsh-team-btn is-primary',
+              title: t('titleCreateFromTemplate'),
+              'aria-label': `${t('createFromTemplate')}: ${title}`,
+              onClick: () => onCreate(item),
+            },
+            t('createFromTemplate'),
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsh-team-btn',
+              title: t('titleCopyTemplate'),
+              'aria-label': `${t('copyTemplate')}: ${title}`,
+              onClick: () => void onCopy(item),
+            },
+            t('copyTemplate'),
+          ),
+        ),
+      )
+    }
+
     function TeamPage() {
       const t = (key) => translate(key)
       const [template, setTemplate] = React.useState('custom')
@@ -291,6 +651,7 @@ window.__ModuleLoader__.load({
       const [parallel, setParallel] = React.useState(false)
       const [notice, setNotice] = React.useState('')
       const [history, setHistory] = React.useState(() => readHistory())
+      const [templateValues, setTemplateValues] = React.useState({ workspace: '', plugin: '' })
 
       const prepared = task.trim() === '' ? '' : buildRequest({ task, roles, parallel })
 
@@ -335,6 +696,34 @@ window.__ModuleLoader__.load({
       const refresh = () => {
         setHistory(readHistory())
         setNotice('')
+      }
+
+      const setTemplateValue = (name, value) =>
+        setTemplateValues((current) => ({ ...current, [name]: value }))
+
+      /** «Создать задачу из шаблона»: текст, роли и порядок запуска из шаблона. */
+      const createFromTemplate = (item) => {
+        const patch = buildTemplateTask(item, templateValues)
+        setTask(patch.task)
+        setRoles(patch.roles)
+        setParallel(patch.parallel)
+        setTemplate('custom')
+        setNotice(t('templateCreated'))
+      }
+
+      /** «Скопировать» у шаблона: готовый текст в буфер и в историю. */
+      const copyTemplate = async (item) => {
+        const text = renderTemplate(item, templateValues)
+        try {
+          await navigator.clipboard.writeText(text)
+        } catch {
+          // буфер может быть недоступен — текст остаётся в карточке шаблона
+        }
+        const entry = { task: text, roles: { ...item.roles }, parallel: item.parallel, at: new Date().toISOString() }
+        const next = [entry, ...history.filter((row) => row.task !== text)].slice(0, HISTORY_LIMIT)
+        setHistory(next)
+        writeHistory(next)
+        setNotice(t('templateCopied'))
       }
 
       const checkbox = (checked, onChange, label, title) =>
@@ -426,6 +815,63 @@ window.__ModuleLoader__.load({
               checkbox(roles.researcher, () => toggleRole('researcher'), t('roleResearcher')),
               checkbox(roles.doer, () => toggleRole('doer'), t('roleDoer')),
               checkbox(roles.checker, () => toggleRole('checker'), t('roleChecker')),
+            ),
+          ),
+        ),
+        h(
+          Card,
+          { title: t('templatesLabel') },
+          h('p', { className: 'dsh-team-hint', title: t('titleTemplates') }, t('templatesHint')),
+          h(
+            'div',
+            { className: 'dsh-team-values', role: 'group', 'aria-label': t('templateValuesLabel') },
+            h(
+              'label',
+              { className: 'dsh-team-value' },
+              h('span', { className: 'dsh-team-value-label', title: t('titleWorkspace') }, t('workspaceLabel')),
+              h('input', {
+                className: 'dsh-team-input',
+                type: 'text',
+                value: templateValues.workspace,
+                placeholder: t('workspacePlaceholder'),
+                title: t('titleWorkspace'),
+                'aria-label': t('workspaceLabel'),
+                onChange: (event) => setTemplateValue('workspace', event.target.value),
+              }),
+            ),
+            h(
+              'label',
+              { className: 'dsh-team-value' },
+              h('span', { className: 'dsh-team-value-label', title: t('titlePlugin') }, t('pluginLabel')),
+              h('input', {
+                className: 'dsh-team-input',
+                type: 'text',
+                value: templateValues.plugin,
+                placeholder: t('pluginPlaceholder'),
+                title: t('titlePlugin'),
+                'aria-label': t('pluginLabel'),
+                onChange: (event) => setTemplateValue('plugin', event.target.value),
+              }),
+            ),
+            h(
+              'span',
+              { className: 'dsh-team-value-date', title: t('dateAutoLabel') },
+              h('span', { className: 'dsh-team-value-label' }, t('dateAutoLabel')),
+              h('span', { className: 'dsh-team-value-date-text' }, todayIso()),
+            ),
+          ),
+          h('p', { className: 'dsh-team-hint' }, t('templateValuesHint')),
+          h(
+            'div',
+            { className: 'dsh-team-template-grid' },
+            ...TASK_TEMPLATES.map((item) =>
+              h(TemplateTile, {
+                key: item.id,
+                item,
+                t,
+                onCreate: createFromTemplate,
+                onCopy: copyTemplate,
+              }),
             ),
           ),
         ),
@@ -627,6 +1073,11 @@ window.__ModuleLoader__.load({
     exports.NS = NS
     exports.buildRequest = buildRequest
     exports.TEMPLATES = TEMPLATES
+    exports.TASK_TEMPLATES = TASK_TEMPLATES
+    exports.TASK_PROMPTS = TASK_PROMPTS
+    exports.renderTemplate = renderTemplate
+    exports.buildTemplateTask = buildTemplateTask
+    exports.todayIso = todayIso
     return module.exports
   },
 })
