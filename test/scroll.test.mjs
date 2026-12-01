@@ -22,7 +22,7 @@ const PACKAGE = JSON.parse(await readFile(new URL('../package.json', import.meta
 
 const PLUGIN = "dsh-team"
 const PACKAGE_NAME = PACKAGE.name
-const VERSION = "1.1.20"
+const VERSION = "1.1.22"
 const ROOT_SELECTOR = ".dsh-team-page"
 const ARCH = "root"
 const HAS_DETAIL = true

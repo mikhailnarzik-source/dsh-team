@@ -1,6 +1,6 @@
 {
   "name": "dsh-team",
-  "version": "1.1.21",
+  "version": "1.1.22",
   "description": "Панель «Команда»: шаблоны заданий, роли, параллельность и готовый текст для отправки в чат",
   "type": "module",
   "license": "MIT",
@@ -35,11 +35,14 @@
     "node": ">=22.15"
   },
   "scripts": {
-    "test": "node --test test/render.test.mjs test/panel.test.mjs test/templates.test.mjs && node test/smoke.mjs"
+    "test": "node --test test/render.test.mjs test/panel.test.mjs test/templates.test.mjs test/profile-declaration.test.mjs && node test/smoke.mjs"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "profile": {
+      "files": []
     },
     "client": {
       "platform": "web",

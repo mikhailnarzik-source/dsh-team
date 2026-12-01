@@ -308,8 +308,8 @@ test('UI по гайду: карточки 14, кнопки 36/32 radius 10, п�
   assert.match(css, /\.dsh-team-template-icon\{[^}]*width:30px;height:30px;border-radius:10px/, 'иконка-квадрат шаблона')
 })
 
-test('версия плагина не менялась (1.1.20)', async () => {
+test('версия плагина не менялась (1.1.22)', async () => {
   const pkg = JSON.parse(await readFile(new URL('package.json', ROOT), 'utf8'))
-  assert.equal(pkg.version, '1.1.20')
+  assert.equal(pkg.version, '1.1.22')
   assert.ok(pkg.files.includes('prompts'), 'package.json публикует prompts')
 })

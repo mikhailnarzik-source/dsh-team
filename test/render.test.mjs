@@ -302,7 +302,7 @@ test('кнопки: единая система из спеки v2', () => {
 
 test('версия плагина поднята на +0.0.1', () => {
   assert.match(PACKAGE.version, /^\d+\.\d+\.\d+$/)
-  assert.equal(PACKAGE.version, '1.1.20')
+  assert.equal(PACKAGE.version, '1.1.22')
 })
 
 test('волна 3 UI: подсказки title и выровненный текст (№21, №37)', () => {
