@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 /**
- * Headless-стенд карточки «Шаблоны задач» для скриншотов.
+ * Headless-стенд страницы «Команда» для скриншотов и проверки вёрстки.
  *
- * Собирает docs/screenshots/ideas/ideas-team-stand.html из РЕАЛЬНОГО client.js:
- * страница рендерится тем же путём, что в тестах (минимальный React), CSS —
- * реальный CSS плагина. Своей копии вёрстки в стенде нет.
+ * Собирает .stand/ideas-team-stand.html из РЕАЛЬНОГО client.js: страница
+ * рендерится тем же путём, что в тестах (минимальный React), CSS — реальный CSS
+ * плагина. Своей копии вёрстки в стенде нет. `.stand` — временные артефакты
+ * проверки, в пакет не входят.
  *
  * Токены оформления — те же, что в живом DSH (светлая/тёмная тема).
- * Открыть: ideas-team-stand.html?theme=dark|light[&scroll=0]
+ * Открыть: ideas-team-stand.html?theme=dark|light&view=filled|empty
  *
  * Запуск: node tools/team-templates-stand.mjs
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import vm from 'node:vm'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const OUT_DIR = resolve(ROOT, '..', '..', 'docs', 'screenshots', 'ideas')
+const OUT_DIR = join(ROOT, '.stand')
 const OUTPUT = join(OUT_DIR, 'ideas-team-stand.html')
 
 const source = await readFile(join(ROOT, 'client.js'), 'utf8')
@@ -27,6 +27,7 @@ globalThis.window = { __ModuleLoader__: { load: (entry) => { registration = entr
 globalThis.localStorage = storage
 new Function(source)()
 
+/** Минимальный React: хуки отдают начальные значения, событий в стенде нет. */
 const React = {
   createElement: (type, props, ...children) => ({
     type,
@@ -36,7 +37,7 @@ const React = {
     },
   }),
   useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
-  useEffect: () => {},
+  useEffect() {},
   useCallback: (fn) => fn,
   useMemo: (fn) => fn(),
   useRef: (value) => ({ current: value }),
@@ -47,7 +48,6 @@ const module = registration.factory((id) => {
 })
 
 let translations = {}
-const slots = []
 module.apply({
   locale: {
     register(_ns, dictionary) { translations = dictionary.ru ?? dictionary.en ?? {} },
@@ -55,14 +55,54 @@ module.apply({
   },
   slots: {
     inject(_name, callback) { callback() },
-    register(options, component) { slots.push({ options, component }); return () => {} },
+    register() { return () => {} },
   },
   effect: (fn) => fn(),
 })
 
-const section = slots.find((item) => item.options.name === 'plugins.detail.section')
-if (!section) throw new Error('секция plugins.detail.section не зарегистрирована')
-const tree = expand(section.component({ subject: { kind: 'bundle', pkg: { name: 'dsh-team' } } }))
+/** Демо-состояние: заполненное задание, история на доске, отмеченный чек-лист. */
+const migration = module.TASK_TEMPLATES.find((item) => item.id === 'migration')
+const FILLED = {
+  task: migration.prompt,
+  roles: { data: true, tester: true, checker: true, integrator: true },
+  parallel: false,
+  values: { workspace: 'E:\\Projects\\dsh', plugin: 'dsh-team', session: 'a1b2c3' },
+  checklist: { scope: true, diff: true, tests: true, report: true },
+  userTemplates: [
+    {
+      id: 'user-demo-1',
+      name: 'Ревью синхронизации',
+      task: 'Проведи ревью {file}: найди ошибки и риски, предложи конкретные правки.',
+      roles: { checker: true, security: true },
+      parallel: true,
+      at: '2026-12-06T10:00:00.000Z',
+    },
+  ],
+  history: [
+    {
+      task: 'Миграция данных: перенести схему storages без потерь.',
+      roles: { data: true, tester: true },
+      parallel: false,
+      status: 'sent',
+      at: '2026-12-07T09:05:00.000Z',
+    },
+    {
+      task: 'Ревью плагина синхронизации: ошибки и риски, конкретные правки.',
+      roles: { checker: true, security: true },
+      parallel: true,
+      status: 'work',
+      at: '2026-12-07T09:20:00.000Z',
+    },
+    {
+      task: 'Релиз dsh-team: сверить версию, тесты и дифф, подготовить откат.',
+      roles: { tester: true, release: true },
+      parallel: false,
+      status: 'done',
+      at: '2026-12-07T09:40:00.000Z',
+    },
+  ],
+}
+const EMPTY = {}
 
 function expand(node) {
   if (node === null || node === undefined || typeof node === 'boolean') return null
@@ -126,12 +166,17 @@ function html(node) {
   const attrs = attrsOf(node)
   if (VOID.has(node.type)) return `<${node.type}${attrs}>`
   const content = node.children
-    .map((child) => (node.type === 'textarea' ? esc(child) : html(child)))
+    .map((child) => (node.type === 'textarea' || node.type === 'style' ? String(child) : html(child)))
     .join('')
   return `<${node.type}${attrs}>${content}</${node.type}>`
 }
 
-const pageHtml = html(tree)
+function renderDemo(initial) {
+  return html(expand(module.TeamPage({ initial })))
+}
+
+const filledHtml = renderDemo(FILLED)
+const emptyHtml = renderDemo(EMPTY)
 
 const THEME_TOKENS = `
 .stand-theme{--dsw-alias-bg-base:#22242a;--dsw-alias-bg-layer-1:rgba(128,128,128,0.045);--dsw-alias-bg-layer-2:#2b2e36;--dsw-alias-label-primary:#f2f2f2;--dsw-alias-label-secondary:#c6cedb;--dsw-alias-label-tertiary:rgba(128,128,128,0.8);--dsw-alias-border-l1:rgba(128,128,128,0.14);--dsw-alias-border-l2:rgba(128,128,128,0.22);--dsw-alias-border-l3:rgba(128,128,128,0.35);--dsw-alias-border-l4:rgba(150,150,150,0.65);--dsw-alias-interactive-bg-hover:rgba(128,128,128,0.16);--dsw-alias-brand-primary:#4a7dcc;--stand-bg:#1b1d22;--stand-caption:#c6cedb;color-scheme:dark}
@@ -149,12 +194,11 @@ ${THEME_TOKENS}
 .stand-frame{flex:1 1 auto;display:flex;min-width:0;min-height:0;width:100%;background:var(--dsw-alias-bg-base)}
 .dsh-team-page{background:var(--dsw-alias-bg-base)}
 .dsh-team-card,.dsh-team-pre{background:var(--dsw-alias-bg-layer-1)}
-.dsh-team-template{background:var(--dsw-alias-bg-layer-1)}
-.dsh-team-template:hover{border-color:var(--dsw-alias-border-l3)}
 .dsh-team-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
 .dsh-team-btn.is-primary:hover:not(:disabled){background:color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, transparent)}
 .dsh-team-btn:focus-visible,.dsh-team-input:focus-visible,.dsh-team-area:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
-.dsh-team-history-row:hover{background:color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent)}
+.dsh-team-catalog-row:hover{background:color-mix(in srgb, var(--dsw-alias-label-primary) 5%, transparent)}
+.dsh-team-board-row:hover{border-color:var(--dsw-alias-border-l3)}
 `
 
 const htmlDoc = `<!doctype html>
@@ -162,33 +206,31 @@ const htmlDoc = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>dsh-team: шаблоны задач — headless-стенд</title>
+<title>dsh-team: Команда — headless-стенд</title>
 <style>${STAND_CSS}</style>
 </head>
 <body>
 <div class="stand-shell">
-  <div class="stand-caption" id="caption">dsh-team · шаблоны задач</div>
+  <div class="stand-caption" id="caption">dsh-team · Команда</div>
   <div class="stand-theme" id="theme" data-theme="dark">
-    <div class="stand-frame" id="frame">${pageHtml}</div>
+    <div class="stand-frame" id="frame"></div>
   </div>
 </div>
 <script>
 (function () {
   var params = new URLSearchParams(location.search)
   var theme = params.get('theme') === 'light' ? 'light' : 'dark'
-  var box = document.getElementById('theme')
-  box.dataset.theme = theme
+  var view = params.get('view') === 'empty' ? 'empty' : 'filled'
+  document.getElementById('theme').dataset.theme = theme
+  document.getElementById('frame').innerHTML = view === 'empty' ? ${JSON.stringify(emptyHtml)} : ${JSON.stringify(filledHtml)}
   var caption = document.getElementById('caption')
-  if (caption) {
-    caption.textContent = 'dsh-team · шаблоны задач · ' + (theme === 'light' ? 'светлая тема' : 'тёмная тема')
-  }
+  if (params.get('caption') === '0' && caption) caption.remove()
+  else if (caption) caption.textContent = 'dsh-team · Команда · ' + (view === 'empty' ? 'пусто' : 'заполнено') + ' · ' + (theme === 'light' ? 'светлая тема' : 'тёмная тема')
   if (params.get('scroll') === '0') return
   requestAnimationFrame(function () {
     var page = document.querySelector('.dsh-team-page')
-    var grid = document.querySelector('.dsh-team-template-grid')
-    if (!page || !grid) return
-    var top = grid.getBoundingClientRect().top - page.getBoundingClientRect().top + page.scrollTop
-    page.scrollTop = Math.max(0, top - 16)
+    if (!page) return
+    page.scrollTop = params.get('scroll') === 'bottom' ? page.scrollHeight : 0
   })
 })()
 </script>
@@ -198,5 +240,5 @@ const htmlDoc = `<!doctype html>
 
 await mkdir(OUT_DIR, { recursive: true })
 await writeFile(OUTPUT, htmlDoc, 'utf8')
-console.log('стенд: ' + OUTPUT)
-console.log('  разметка: ' + pageHtml.length + ' символов')
+console.log(`стенд: ${OUTPUT}`)
+console.log(`  заполненная разметка: ${filledHtml.length} символов, пустая: ${emptyHtml.length} символов`)

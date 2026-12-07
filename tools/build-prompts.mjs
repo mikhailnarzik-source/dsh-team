@@ -22,6 +22,11 @@ const FILES = [
   ['release', 'release.md'],
   ['new-device', 'new-device.md'],
   ['incident', 'incident.md'],
+  ['migration', 'migration.md'],
+  ['research', 'research.md'],
+  ['documentation', 'documentation.md'],
+  ['review', 'review.md'],
+  ['restore-data', 'restore-data.md'],
 ]
 
 /** Экранировать содержимое под template literal в JS. */

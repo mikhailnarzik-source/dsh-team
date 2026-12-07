@@ -1,315 +1,279 @@
 /**
- * Библиотека шаблонов задач «Команда» (идея 8).
+ * F2, F5, F8, F9: свои шаблоны, переменные, экспорт Markdown, чек-лист.
  *
  * Проверяется:
- *  - prompts/*.md: четыре файла, ровно те же строки, что вшиты в client.js,
- *    плейсхолдеры {workspace}/{plugin}/{date} и русский текст;
- *  - карточка «Шаблоны задач» и 4 карточки-шаблона с шагами, полями и кнопками;
- *  - «Создать задачу из шаблона» подставляет правильный текст, роли и порядок;
- *  - «Скопировать» кладёт текст в буфер и в историю;
- *  - подстановка значений, пустые значения оставляют плейсхолдер;
- *  - UI по гайду: карточки 14, кнопки 36/32 radius 10, поля 34/9, justify,
- *    адаптив 640/480.
- *
- * `client.js` исполняется в vm с поддельным window.__ModuleLoader__, React
- * с запоминанием сеттеров useState и localStorage — без браузера.
+ *  - renderTemplate: шесть переменных, пустые значения оставляют плейсхолдер,
+ *    дата по умолчанию — сегодня;
+ *  - U2: свой шаблон сохраняется в localStorage и виден после «перезапуска»;
+ *  - U7: экспорт/импорт JSON (чистые функции + кнопки UI);
+ *  - U8: экспорт задания Markdown: этапы по порядку, роли, чек-лист с marks;
+ *  - U9: чек-лист с отметками: переживает перезапуск, отмеченные пункты
+ *    попадают в задание и экспорт, сброс работает;
+ *  - F5: поля переменных и подсветка подстановок в предпросмотре.
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile, readdir } from 'node:fs/promises'
-import vm from 'node:vm'
+import {
+  loadClient,
+  renderTeam,
+  findAll,
+  textsOf,
+  buttonByTitle,
+  buttonByText,
+  flush,
+  plain,
+} from './helpers.mjs'
 
-const ROOT = new URL('..', import.meta.url)
-const SOURCE = await readFile(new URL('client.js', ROOT), 'utf8')
-const PROMPT_FILES = ['audit.md', 'release.md', 'new-device.md', 'incident.md']
+const client = loadClient()
+const module = client.module
+const t = client.translate
 
-/** Хранилище под localStorage: история лежит в ключе `dsh-team:history`. */
-function makeStorage(entries = []) {
-  const map = new Map()
-  if (entries.length > 0) map.set('dsh-team:history', JSON.stringify(entries))
-  return {
-    getItem: (key) => (map.has(key) ? map.get(key) : null),
-    setItem: (key, value) => map.set(key, String(value)),
-    removeItem: (key) => map.delete(key),
+test('renderTemplate: шесть переменных, пустые значения не затирают шаблон', () => {
+  const text = 'Папка {workspace}; плагин {plugin}; файл {file}; сессия {session}; ветка {branch}; дата {date}; чужое {foo}'
+  const full = module.renderTemplate(text, {
+    workspace: 'E:\\work',
+    plugin: 'dsh-team',
+    file: 'src/client.js',
+    session: 'abc123',
+    branch: 'main',
+    date: '2026-12-07',
+  })
+  assert.equal(
+    full,
+    'Папка E:\\work; плагин dsh-team; файл src/client.js; сессия abc123; ветка main; дата 2026-12-07; чужое {foo}',
+  )
+
+  const empty = module.renderTemplate(text, {})
+  for (const placeholder of ['{workspace}', '{plugin}', '{file}', '{session}', '{branch}']) {
+    assert.ok(empty.includes(placeholder), `пустое значение оставляет ${placeholder}`)
   }
-}
+  assert.ok(empty.includes(`дата ${module.todayIso()}`), 'дата подставляется сегодняшняя')
+  assert.ok(empty.includes('{foo}'), 'чужие плейсхолдеры не трогаются')
 
-/**
- * Загрузить client.js. React запоминает сеттеры useState по порядку вызова:
- * 0 template, 1 task, 2 roles, 3 parallel, 4 notice, 5 history, 6 templateValues.
- */
-function loadClient(historyEntries = []) {
-  let registration
-  const storage = makeStorage(historyEntries)
-  const setters = []
-  let stateIndex = 0
-  const clipboard = []
-  const React = {
-    createElement(type, props, ...children) {
-      return {
-        type,
-        props: {
-          ...(props ?? {}),
-          children: children.length === 0 ? undefined : children.length === 1 ? children[0] : children,
-        },
-      }
+  const patch = module.TASK_TEMPLATES.find((item) => item.id === 'review')
+  assert.ok(module.renderTemplate(patch, { file: 'src/x.js' }).includes('src/x.js'))
+  assert.ok(module.renderTemplate('без полей', {}).includes('без полей'))
+  assert.equal(module.renderTemplate('', {}), '')
+})
+
+test('U2: свой шаблон переживает перезапуск и виден в «Моих шаблонах»', () => {
+  const task = 'Провести ревью моста синхронизации и предложить три фикса.'
+  const first = loadClient()
+  const { page } = renderTeam(first, { task, roles: { researcher: true, checker: true }, parallel: false })
+  const save = buttonByTitle(page, t('titleSaveTemplate'))
+  assert.ok(save, 'кнопка «Сохранить шаблон»')
+  save.props.onClick()
+  assert.equal(first.setters[9].called, true, 'список шаблонов обновлён')
+  assert.equal(first.setters[5].value, t('templateSaved'), 'уведомление о сохранении')
+
+  const stored = JSON.parse(first.storage.raw('dsh-team:templates'))
+  assert.equal(stored.length, 1)
+  assert.equal(stored[0].task, task)
+  assert.equal(stored[0].roles.researcher, true)
+  assert.equal(stored[0].roles.checker, true)
+  assert.equal(stored[0].parallel, false)
+  assert.equal(typeof stored[0].name, 'string')
+  assert.ok(stored[0].name.length > 0)
+
+  // «Перезапуск»: новый клиент с тем же хранилищем.
+  const second = loadClient({ 'dsh-team:templates': stored })
+  const restarted = renderTeam(second)
+  const rows = findAll(restarted.page, (element) => element.props.className === 'dsh-team-user-row')
+  assert.equal(rows.length, 1, 'сохранённый шаблон виден после перезапуска')
+  assert.ok(textsOf(rows[0]).join(' ').includes(stored[0].name))
+  assert.ok(findAll(restarted.page, (element) => element.props.className === 'dsh-team-user-title')[0])
+
+  // Кнопка «↗» применяет шаблон обратно в поля.
+  const apply = findAll(rows[0], (element) => element.type === 'button')[0]
+  apply.props.onClick()
+  assert.equal(second.setters[2].value, task, 'задача из шаблона')
+  assert.equal(second.setters[3].value.researcher, true, 'роли из шаблона')
+  assert.equal(second.setters[4].value, false, 'порядок из шаблона')
+
+  // Удаление: строка ушла и хранилище обновлено.
+  const remove = findAll(rows[0], (element) => element.type === 'button')[1]
+  remove.props.onClick()
+  assert.equal(second.setters[9].value.length, 0)
+  assert.equal(JSON.parse(second.storage.raw('dsh-team:templates')).length, 0)
+})
+
+test('U7: экспорт и импорт JSON — полный круг, ошибки и дубли', async () => {
+  const templates = [
+    {
+      id: 'user-1',
+      name: 'Ревью синхронизации',
+      task: 'Ревью {file}',
+      roles: { checker: true, security: true },
+      parallel: true,
+      at: '2026-12-07T10:00:00.000Z',
     },
-    useState(initial) {
-      const index = stateIndex++
-      const value = typeof initial === 'function' ? initial() : initial
-      setters[index] = (next) => {
-        setters[index].value = typeof next === 'function' ? next(value) : next
-        setters[index].called = true
-      }
-      setters[index].value = undefined
-      setters[index].called = false
-      return [value, setters[index]]
-    },
-    useEffect() {},
-  }
-  const sandbox = {
-    window: { __ModuleLoader__: { load(options) { registration = options } }, localStorage: storage },
-    localStorage: storage,
-    navigator: { clipboard: { writeText: async (text) => { clipboard.push(text) } } },
-    console,
-  }
-  vm.runInNewContext(SOURCE, sandbox, { filename: 'client.js' })
+  ]
+  const json = module.serializeUserTemplates(templates)
+  assert.match(json, /"plugin": "dsh-team"/)
+  assert.match(json, /"schema": 1/)
 
-  const module = registration.factory((name) => {
-    if (name === 'react') return React
-    throw new Error(`неожиданный require: ${name}`)
+  const back = module.parseUserTemplates(json)
+  assert.equal(back.ok, true)
+  assert.equal(back.templates.length, 1)
+  assert.equal(back.templates[0].name, 'Ревью синхронизации')
+  assert.equal(back.templates[0].task, 'Ревью {file}')
+  assert.equal(back.templates[0].roles.checker, true)
+  assert.equal(back.templates[0].roles.security, true)
+
+  // Принимается и голый массив, и BOM.
+  assert.equal(module.parseUserTemplates(JSON.stringify(templates)).ok, true)
+  assert.equal(module.parseUserTemplates(`\uFEFF${json}`).ok, true)
+
+  // Битый файл и пустой список — понятные ошибки.
+  const broken = module.parseUserTemplates('{oops')
+  assert.equal(broken.ok, false)
+  assert.equal(broken.error, 'invalid')
+  assert.deepEqual(plain(broken.templates), [])
+  const emptyImport = module.parseUserTemplates('{"templates":[]}')
+  assert.equal(emptyImport.ok, false)
+  assert.equal(emptyImport.error, 'empty')
+  assert.equal(module.parseUserTemplates(JSON.stringify([{ name: 'x' }])).error, 'empty', 'без task шаблон не импортируется')
+
+  // Слияние без дублей по имени и тексту.
+  const merged = module.mergeUserTemplates(back.templates, module.parseUserTemplates(json).templates)
+  assert.equal(merged.length, 1, 'дубль не добавился')
+
+  // UI: экспорт без документа уходит в буфер обмена, импорт читает File.
+  const ui = loadClient()
+  const screen = renderTeam(ui, { userTemplates: templates })
+  const exportButton = buttonByTitle(screen.page, t('titleExportTemplates'))
+  exportButton.props.onClick()
+  await flush()
+  assert.equal(ui.clipboard.length, 1, 'JSON ушёл в буфер обмена')
+  assert.match(ui.clipboard[0], /"Ревью синхронизации"/)
+  assert.equal(ui.setters[5].value, t('templatesExported'))
+
+  const fileInput = findAll(screen.page, (element) => element.type === 'input' && element.props.type === 'file')[0]
+  assert.ok(fileInput, 'скрытый input для импорта')
+  assert.equal(fileInput.props.accept, '.json,application/json')
+  fileInput.props.onChange({
+    target: {
+      files: [{ text: async () => json }],
+      value: 'C:\\fakepath\\templates.json',
+    },
+  })
+  await flush()
+  await flush()
+  assert.equal(ui.setters[9].value.length, 1, 'импортированный шаблон в списке (дубль не добавлен)')
+  assert.equal(ui.setters[5].value, `${t('templatesImported')} 1`)
+
+  // Битый файл: сообщение об ошибке, список не меняется.
+  fileInput.props.onChange({
+    target: { files: [{ text: async () => '{oops' }], value: 'bad.json' },
+  })
+  await flush()
+  await flush()
+  assert.equal(ui.setters[5].value, t('importFailed'))
+  assert.equal(ui.setters[9].value.length, 1, 'список шаблонов не испорчен')
+})
+
+test('U8: экспорт Markdown — заголовок, порядок этапов, роли, чек-лист', async () => {
+  const markdown = module.buildMarkdown({
+    task: 'Починить синхронизацию в {workspace}',
+    roles: { researcher: true, designer: true, doer: true, checker: true },
+    checklist: { tests: true, report: true },
+    values: { workspace: 'E:\\work' },
+  })
+  assert.match(markdown, /^# /)
+  assert.ok(markdown.includes('**Задача для команды:**'))
+  assert.ok(markdown.includes('Починить синхронизацию в E:\\work'), 'переменные подставлены')
+  assert.ok(markdown.includes('## Порядок работы'))
+  const positions = ['stageAnalyze', 'stageDesign', 'stageImplement', 'stageVerify'].map((key) => {
+    const index = markdown.indexOf(t(key))
+    assert.notEqual(index, -1, `в Markdown есть этап ${t(key)}`)
+    return index
+  })
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b), 'этапы по порядку')
+  assert.ok(markdown.includes(t('roleResearcherDoes')) && markdown.includes(t('roleResearcherReturns')))
+  assert.ok(markdown.includes(t('checkTests')) && markdown.includes('- [x] ' + t('checkTests')))
+  assert.ok(markdown.includes('- [ ] ' + t('checkDiff')))
+  assert.ok(markdown.endsWith('\n'))
+
+  // UI: без файлового API Markdown копируется в буфер, кнопка — «Экспорт .md».
+  const ui = loadClient()
+  const screen = renderTeam(ui, { task: 'задача', roles: { doer: true } })
+  const exportButton = buttonByTitle(screen.page, t('titleExport'))
+  assert.ok(exportButton, 'кнопка экспорта задания')
+  assert.equal(textsOf(exportButton).join(''), t('export'))
+  exportButton.props.onClick()
+  return flush().then(() => {
+    assert.equal(ui.clipboard.length, 1)
+    assert.match(ui.clipboard[0], /^# /)
+    assert.equal(ui.setters[5].value, t('exportFailed'), 'честное сообщение о запасном пути')
+  })
+})
+
+test('U9: чек-лист результата — отметки, задание, перезапуск, сброс', () => {
+  const first = loadClient()
+  const screen = renderTeam(first, { task: 'задача', roles: { doer: true }, checklist: { tests: true, report: true } })
+  const items = findAll(screen.page, (element) => /^dsh-team-check( |$)/.test(String(element.props.className ?? '')) && element.props['data-check'])
+  assert.equal(items.length, 7, 'семь пунктов чек-листа')
+  const progress = findAll(screen.page, (element) => element.props.className === 'dsh-team-progress')[0]
+  assert.equal(textsOf(progress).join(''), `${t('checklistProgress')}: 2/7`)
+
+  const testsItem = items.find((item) => item.props['data-check'] === 'tests')
+  const testsCheckbox = findAll(testsItem, (element) => element.type === 'input')[0]
+  assert.equal(testsCheckbox.props.checked, true, 'отметка из состояния')
+  const docsItem = items.find((item) => item.props['data-check'] === 'docs')
+  findAll(docsItem, (element) => element.type === 'input')[0].props.onChange()
+  assert.equal(first.setters[10].value.docs, true, 'новая отметка в состоянии')
+  assert.equal(JSON.parse(first.storage.raw('dsh-team:checklist')).docs, true, 'отметка записана в хранилище')
+
+  // Перезапуск: отметки читаются из localStorage.
+  const second = loadClient({ 'dsh-team:checklist': { tests: true, docs: true } })
+  const restarted = renderTeam(second)
+  const restartedItems = findAll(restarted.page, (element) => element.props['data-check'])
+  const checked = restartedItems.filter(
+    (item) => findAll(item, (element) => element.type === 'input')[0].props.checked,
+  )
+  assert.deepEqual(checked.map((item) => item.props['data-check']).sort(), ['docs', 'tests'])
+
+  // Отмеченное попадает в задание и Markdown.
+  const request = module.buildRequest({ task: 'x', roles: { doer: true }, checklist: { tests: true } })
+  assert.ok(request.includes(`- [x] ${t('checkTests')}`))
+  assert.ok(request.includes(`- [ ] ${t('checkDiff')}`))
+
+  // Сброс очищает состояние и хранилище.
+  const reset = buttonByTitle(restarted.page, t('checklistReset'))
+  reset.props.onClick()
+  assert.equal(second.setters[10].value.tests, false)
+  assert.equal(JSON.parse(second.storage.raw('dsh-team:checklist')).tests, false)
+})
+
+test('F5: поля переменных и подсветка подстановок в предпросмотре', () => {
+  const ui = loadClient()
+  const { page, css } = renderTeam(ui, {
+    task: 'Ревью файла {file} в папке {workspace}, дата {date}, плагин {plugin}',
+    roles: { checker: true },
+    values: { workspace: 'E:\\work', date: '2026-12-07' },
   })
 
-  const slots = []
-  module.apply({
-    locale: {
-      register() {},
-      bind() { return (key) => `t:${key}` },
-    },
-    slots: {
-      inject(name, callback) { callback() },
-      register(options, component) { slots.push({ options, component }); return () => {} },
-    },
-  })
-  return { module, slots, setters, clipboard, storage }
-}
+  const inputs = findAll(page, (element) => element.type === 'input' && element.props['data-variable'] !== undefined)
+  const fieldIds = inputs.map((input) => input.props['data-variable'])
+  assert.deepEqual(fieldIds, ['workspace', 'plugin', 'file', 'session', 'branch'], 'пять полей переменных')
+  const date = findAll(page, (element) => element.props['data-variable'] === 'date' && element.type === 'span')[0]
+  assert.equal(textsOf(date).join(''), '2026-12-07', 'дата в чипе')
 
-/** Развернуть функциональные компоненты в узлы { type, props, children }. */
-function expand(node) {
-  if (node === null || node === undefined || typeof node === 'boolean') return null
-  if (Array.isArray(node)) return node.map(expand)
-  if (typeof node === 'string' || typeof node === 'number') return String(node)
-  if (typeof node.type === 'function') return expand(node.type(node.props ?? {}))
-  const raw = node.props?.children
-  const list = raw === undefined ? [] : Array.isArray(raw) ? raw.flat(Infinity) : [raw]
-  return { type: node.type, props: node.props ?? {}, children: list.map(expand) }
-}
+  const fileInput = inputs.find((input) => input.props['data-variable'] === 'file')
+  fileInput.props.onChange({ target: { value: 'src/client.js' } })
+  assert.equal(ui.setters[7].value.file, 'src/client.js', 'значение пишется в состояние')
+  const pluginInput = inputs.find((input) => input.props['data-variable'] === 'plugin')
+  pluginInput.props.onChange({ target: { value: 'dsh-team' } })
+  assert.equal(ui.setters[7].value.plugin, 'dsh-team')
 
-function walk(node, visit) {
-  if (node === null || node === undefined || typeof node !== 'object') return
-  visit(node)
-  for (const child of node.children ?? []) walk(child, visit)
-}
+  const marks = findAll(page, (element) => element.props.className === 'dsh-team-mark')
+  const marked = marks.map((element) => textsOf(element).join(''))
+  assert.ok(marked.includes('E:\\work'), 'подставленная папка подсвечена')
+  assert.ok(marked.includes('2026-12-07'), 'дата подсвечена')
+  const pending = findAll(page, (element) => element.props.className === 'dsh-team-pending')
+  assert.deepEqual(pending.map((element) => textsOf(element).join('')), ['{file}', '{plugin}'], 'пустые значения — pending')
 
-function findAll(node, predicate) {
-  const found = []
-  walk(node, (element) => {
-    if (predicate(element)) found.push(element)
-  })
-  return found
-}
-
-function textsOf(node, out = []) {
-  if (typeof node === 'string') { out.push(node); return out }
-  if (node === null || node === undefined || typeof node !== 'object') return out
-  for (const child of node.children) textsOf(child, out)
-  return out
-}
-
-function pageCss(page) {
-  return findAll(page, (element) => element.type === 'style').map((element) => textsOf(element).join('')).join('\n')
-}
-
-/** Отрисовать страницу плагина и вернуть дерево, CSS и записанные сеттеры. */
-function renderPage(historyEntries = []) {
-  const client = loadClient(historyEntries)
-  const section = client.slots.find((item) => item.options.name === 'plugins.detail.section')
-  assert.ok(section, 'секция plugins.detail.section не зарегистрирована')
-  const tree = expand(section.component({ subject: { kind: 'bundle', pkg: { name: 'dsh-team' } } }))
-  return { page: tree, css: pageCss(tree), client }
-}
-
-function templatesCard(page) {
-  return findAll(page, (element) => element.type === 'section')
-    .find((card) => textsOf(findAll(card, (element) => element.props?.className === 'dsh-team-card-title')[0]).join('') === 't:templatesLabel')
-}
-
-function templateTile(page, id) {
-  return findAll(page, (element) => element.props?.className === 'dsh-team-template' && element.props?.['data-template'] === id)[0]
-}
-
-function buttonsOf(node) {
-  return findAll(node, (element) => element.type === 'button' && String(element.props?.className ?? '').startsWith('dsh-team-btn'))
-}
-
-const first = renderPage()
-const module = first.client.module
-
-test('prompts/: четыре файла, тексты совпадают со статическими строками client.js', async () => {
-  const files = (await readdir(new URL('prompts/', ROOT))).filter((name) => name.endsWith('.md')).sort()
-  assert.deepEqual(files, [...PROMPT_FILES].sort(), 'в prompts/ ровно четыре файла')
-
-  for (const [key, file] of [
-    ['audit', 'audit.md'],
-    ['release', 'release.md'],
-    ['new-device', 'new-device.md'],
-    ['incident', 'incident.md'],
-  ]) {
-    const text = await readFile(new URL(`prompts/${file}`, ROOT), 'utf8')
-    assert.equal(module.TASK_PROMPTS[key], text, `${file}: client.js и файл не расходятся`)
-    assert.ok(text.length > 500, `${file}: содержательный текст`)
-    assert.doesNotMatch(text, /^\uFEFF/, `${file}: без BOM`)
-    for (const placeholder of ['{workspace}', '{plugin}', '{date}']) {
-      assert.ok(text.includes(placeholder), `${file}: есть ${placeholder}`)
-    }
-    for (const section of ['## Что сделать', '## Критерии готовности', '## Отчёт', '- [ ]']) {
-      assert.ok(text.includes(section), `${file}: раздел «${section}»`)
-    }
-    assert.match(text, /[А-Яа-яЁё]{3}/, `${file}: русский текст`)
-  }
-
-  // Все шаблоны уникальны и собраны в библиотеку в нужном порядке.
-  assert.equal(module.TASK_TEMPLATES.map((item) => item.id).join(','), 'audit,release,new-device,incident')
-  assert.equal(new Set(module.TASK_TEMPLATES.map((item) => item.prompt)).size, 4, 'тексты не повторяются')
-  assert.equal(new Set(module.TASK_TEMPLATES.map((item) => item.icon)).size, 4, 'иконки разные')
-})
-
-test('карточка «Шаблоны задач»: 4 шаблона с описанием, шагами, полями и кнопками', () => {
-  const card = templatesCard(first.page)
-  assert.ok(card, 'карточки «Шаблоны задач» нет на странице')
-
-  const tiles = findAll(card, (element) => element.props?.className === 'dsh-team-template')
-  assert.equal(tiles.length, 4, 'четыре карточки-шаблона')
-
-  for (const item of module.TASK_TEMPLATES) {
-    const tile = templateTile(first.page, item.id)
-    assert.ok(tile, `карточка шаблона ${item.id}`)
-    assert.equal(textsOf(findAll(tile, (element) => element.props?.className === 'dsh-team-template-title')[0]).join(''), `t:${item.titleKey}`)
-    assert.equal(textsOf(findAll(tile, (element) => element.props?.className === 'dsh-team-template-desc')[0]).join(''), `t:${item.descKey}`)
-    const steps = findAll(tile, (element) => element.props?.className === 'dsh-team-template-step')
-    assert.equal(steps.length, 4, `${item.id}: четыре шага`)
-    for (const step of steps) assert.ok(textsOf(step).join('').startsWith('t:task'), `${item.id}: шаг — локальная строка`)
-    const fields = findAll(tile, (element) => element.props?.className === 'dsh-team-template-field')
-    assert.deepEqual(fields.map((field) => textsOf(field).join('')), ['{workspace}', '{plugin}', '{date}'], `${item.id}: поля подстановки`)
-    const buttons = buttonsOf(tile)
-    assert.equal(buttons.length, 2, `${item.id}: создать и скопировать`)
-    assert.equal(textsOf(buttons[0]).join(''), 't:createFromTemplate')
-    assert.equal(textsOf(buttons[1]).join(''), 't:copyTemplate')
-    assert.equal(buttons[0].props.title, 't:titleCreateFromTemplate', `${item.id}: подсказка у «Создать»`)
-    assert.equal(buttons[1].props.title, 't:titleCopyTemplate', `${item.id}: подсказка у «Скопировать»`)
-  }
-
-  // Значения для подстановки: два поля 34/9 и авто-дата.
-  assert.equal(findAll(card, (element) => element.props?.className === 'dsh-team-input').length, 2, 'два поля значений')
-  assert.equal(findAll(card, (element) => element.props?.className === 'dsh-team-value-date-text')[0].children[0], module.todayIso())
-  assert.equal(findAll(card, (element) => element.props?.className === 'dsh-team-value').length, 2)
-})
-
-test('renderTemplate: подставляет значения, пустые оставляет плейсхолдерами, дату берёт сегодня', () => {
-  const template = module.TASK_TEMPLATES[0]
-  const full = module.renderTemplate(template, { workspace: 'E:\\work', plugin: 'dsh-test', date: '2026-11-29' })
-  assert.match(full, /^# Аудит архитектуры: E:\\work/)
-  assert.ok(full.includes('Плагин/проект: dsh-test'))
-  assert.ok(full.includes('Дата: 2026-11-29'))
-  assert.ok(!full.includes('{workspace}') && !full.includes('{plugin}') && !full.includes('{date}'), 'плейсхолдеров не осталось')
-
-  const empty = module.renderTemplate(template, {})
-  assert.ok(empty.includes('{workspace}') && empty.includes('{plugin}'), 'пустые значения не затирают шаблон')
-  assert.ok(empty.includes(`Дата: ${module.todayIso()}`), 'дата подставлена сегодняшняя')
-  assert.equal(module.renderTemplate('без полей', {}), 'без полей')
-
-  const patch = module.buildTemplateTask(template, { workspace: 'E:\\work', plugin: 'dsh-test' })
-  assert.equal(patch.task, module.renderTemplate(template, { workspace: 'E:\\work', plugin: 'dsh-test' }))
-  assert.deepEqual(patch.roles, template.roles)
-  assert.equal(patch.parallel, template.parallel)
-  assert.notEqual(patch.roles, template.roles, 'роли копируются, а не берутся по ссылке')
-
-  // У других шаблонов — свои роли и порядок запуска.
-  assert.equal(module.TASK_TEMPLATES[1].parallel, false)
-  assert.equal(module.TASK_TEMPLATES[2].id, 'new-device')
-})
-
-test('«Создать задачу из шаблона»: поле задачи, роли, порядок и сообщение', () => {
-  const { page, client } = renderPage()
-  const expected = module.renderTemplate(module.TASK_TEMPLATES[0], {})
-  const tile = templateTile(page, 'audit')
-  const create = buttonsOf(tile)[0]
-  create.props.onClick()
-  assert.equal(client.setters[1].called, true, 'setTask вызван')
-  assert.equal(client.setters[1].value, expected, 'в поле задачи — полный текст шаблона')
-  assert.equal(JSON.stringify(client.setters[2].value), JSON.stringify(module.TASK_TEMPLATES[0].roles), 'роли шаблона')
-  assert.equal(client.setters[3].value, true, 'порядок из шаблона')
-  assert.equal(client.setters[0].value, 'custom', 'встроенный селектор переключён на «свою задачу»')
-  assert.equal(client.setters[4].value, 't:templateCreated', 'сообщение о создании')
-})
-
-test('поля подстановки: onChange обновляет значения, кнопка «Создать» учитывает их', () => {
-  // Рендер с другим начальным состоянием проверяем через handler: сеттер
-  // templateValues получает объект, а чистая функция даёт правильный текст.
-  const { page, client } = renderPage()
-  const inputs = findAll(page, (element) => element.props?.className === 'dsh-team-input')
-  assert.equal(inputs[0].props.value, '')
-  assert.equal(inputs[1].props.value, '')
-  assert.equal(inputs[0].props.placeholder, 't:workspacePlaceholder')
-  assert.equal(inputs[1].props.placeholder, 't:pluginPlaceholder')
-  inputs[0].props.onChange({ target: { value: 'E:\\work' } })
-  assert.equal(JSON.stringify(client.setters[6].value), JSON.stringify({ workspace: 'E:\\work', plugin: '' }), 'workspace записан')
-  inputs[1].props.onChange({ target: { value: 'dsh-team' } })
-  assert.equal(JSON.stringify(client.setters[6].value), JSON.stringify({ workspace: '', plugin: 'dsh-team' }), 'plugin записан')
-
-  // Та же подстановка, что сделает «Создать» при заполненных полях.
-  const text = module.renderTemplate(module.TASK_TEMPLATES[0], { workspace: 'E:\\work', plugin: 'dsh-team' })
-  assert.ok(text.includes('E:\\work') && text.includes('dsh-team'))
-})
-
-test('«Скопировать» у шаблона: текст в буфер и в историю', async () => {
-  const { page, client } = renderPage()
-  const expected = module.renderTemplate(module.TASK_TEMPLATES[3], {})
-  const copy = buttonsOf(templateTile(page, 'incident'))[1]
-  copy.props.onClick()
-  await new Promise((resolve) => setImmediate(resolve))
-
-  assert.deepEqual(client.clipboard, [expected], 'в буфер обмена — текст шаблона')
-  assert.equal(client.setters[4].value, 't:templateCopied', 'сообщение о копировании')
-  const entry = client.setters[5].value[0]
-  assert.equal(entry.task, expected, 'история: текст шаблона')
-  assert.equal(JSON.stringify(entry.roles), JSON.stringify(module.TASK_TEMPLATES[3].roles))
-  assert.equal(entry.parallel, module.TASK_TEMPLATES[3].parallel)
-  assert.equal(typeof entry.at, 'string')
-  // Строка шаблона попала и в localStorage истории.
-  const stored = JSON.parse(client.storage.getItem('dsh-team:history'))
-  assert.equal(stored[0].task, expected)
-})
-
-test('UI по гайду: карточки 14, кнопки 36/32 radius 10, поля 34/9, justify, адаптив', () => {
-  const { css } = first
-  assert.match(css, /\.dsh-team-template-grid\{[^}]*grid-template-columns:repeat\(auto-fit, minmax\(min\(100%, 320px\), 1fr\)\)/, 'сетка auto-fit minmax 320')
-  assert.match(css, /\.dsh-team-template\{[^}]*border-radius:14px[^}]*border:1px solid var\(--dsw-alias-border-l1\)/, 'карточка-шаблон: 14 и рамка')
-  assert.match(css, /\.dsh-team-template-actions\{[^}]*flex-wrap:wrap[^}]*margin-top:auto/, 'кнопки переносятся, футер прижат')
-  assert.match(css, /\.dsh-team-template-desc\{[^}]*text-align:justify[^}]*hyphens:auto/, 'описание по ширине')
-  assert.match(css, /\.dsh-team-template-field\{[^}]*height:32px[^}]*border-radius:10px/, 'поле-тег {workspace} — чип 32/10')
-  assert.match(css, /\.dsh-team-input\{[^}]*height:34px[^}]*border-radius:9px/, 'поле значения 34/9')
-  assert.match(css, /\.dsh-team-btn\{[^}]*height:36px[^}]*border-radius:10px/, 'кнопки 36/10')
-  assert.match(css, /\.dsh-team-btn\.is-small\{height:32px\}/)
-  assert.match(css, /\.dsh-team-template-step::before\{content:'✓'/, 'шаги с галочкой')
-  assert.match(css, /@media \(max-width:640px\)\{[^@]*\.dsh-team-value\{flex-basis:100%\}/, 'на 640 значения на всю строку')
-  assert.match(css, /@media \(max-width:480px\)\{[^@]*\.dsh-team-template-grid\{grid-template-columns:1fr\}/, 'на 480 шаблоны в одну колонку')
-  assert.match(css, /@media \(max-width:480px\)\{[^@]*\.dsh-team-value-date\{width:100%\}/, 'на 480 дата на всю строку')
-  assert.match(css, /\.dsh-team-template-icon\{[^}]*width:30px;height:30px;border-radius:10px/, 'иконка-квадрат шаблона')
-})
-
-test('версия плагина не менялась (1.1.22)', async () => {
-  const pkg = JSON.parse(await readFile(new URL('package.json', ROOT), 'utf8'))
-  assert.equal(pkg.version, '1.1.22')
-  assert.ok(pkg.files.includes('prompts'), 'package.json публикует prompts')
+  assert.match(css, /\.dsh-team-mark\{[^}]*brand-primary/, 'подсветка значения')
+  assert.match(css, /\.dsh-team-pending\{[^}]*border-bottom:1px dashed/, 'подсветка пустого плейсхолдера')
+  assert.match(css, /\.dsh-team-values\{[^}]*repeat\(auto-fit, minmax\(min\(100%, 196px\), 1fr\)\)/, 'сетка переменных auto-fit')
 })

@@ -104,9 +104,12 @@ function boot(panelState, rawState) {
       listeners.set(type, list.filter((item) => item !== listener))
     },
   }
-  vm.runInNewContext(SOURCE, { window, console: { error: () => {}, warn: () => {}, log: () => {} } }, {
-    filename: 'client.js',
-  })
+  vm.runInNewContext(SOURCE, {
+    window,
+    localStorage: storage,
+    navigator: { clipboard: { writeText: async () => {} } },
+    console: { error: () => {}, warn: () => {}, log: () => {} },
+  }, { filename: 'client.js' })
   assert.ok(captured !== undefined, 'ModuleLoader.load вызван')
   const module = captured.factory((name) => {
     if (name === 'react') return fakeReact
@@ -115,10 +118,11 @@ function boot(panelState, rawState) {
 
   const registered = []
   let cleanup = null
+  const translations = {}
   const ctx = {
     locale: {
-      register() {},
-      bind: () => (key) => `team.${key}`,
+      register(_ns, dictionary) { Object.assign(translations, dictionary.ru) },
+      bind: () => (key) => translations[key] ?? `team.${key}`,
     },
     slots: {
       inject(name, callback) {
@@ -142,6 +146,7 @@ function boot(panelState, rawState) {
   return {
     registered,
     storage,
+    translations,
     dispatch(type) {
       for (const listener of [...(listeners.get(type) ?? [])]) listener({ type })
     },
@@ -183,15 +188,16 @@ test('страница панели: сборка задания без блок
   assert.equal(pageNode.props.style.padding, '24px 28px')
   assert.equal(pageNode.props.style.paddingBottom, 40)
   assert.equal(texts(find(page, (element) => element.props.className === 'dsh-team-head-icon')[0]).join(''), '👥')
-  assert.equal(texts(find(page, (element) => element.props.className === 'dsh-team-head-title')[0]).join(''), 'team.heading')
-  assert.equal(texts(find(page, (element) => element.props.className === 'dsh-team-head-sub')[0]).join(''), 'team.hint')
+  assert.equal(texts(find(page, (element) => element.props.className === 'dsh-team-head-title')[0]).join(''), scenario.translations.heading)
+  assert.equal(texts(find(page, (element) => element.props.className === 'dsh-team-head-sub')[0]).join(''), scenario.translations.hint)
 
-  // Функциональность плагина на месте: шаблон, роли, задача, предпросмотр, история.
+  // Функциональность на месте: каталог, роли, порядок, переменные, задача,
+  // предпросмотр, чек-лист и доска истории.
   const labels = texts(page).join(' ')
-  for (const key of ['team.templateLabel', 'team.rolesLabel', 'team.taskLabel', 'team.previewLabel', 'team.historyLabel', 'team.copy']) {
-    assert.ok(labels.includes(key), `есть строка ${key}`)
+  for (const key of ['catalogLabel', 'rolesLabel', 'planLabel', 'variablesLabel', 'taskLabel', 'previewLabel', 'checklistLabel', 'historyLabel', 'copy']) {
+    assert.ok(labels.includes(scenario.translations[key]), `есть строка ${key}`)
   }
-  assert.equal(find(page, (element) => element.props.className === 'dsh-team-card').length >= 3, true)
+  assert.ok(find(page, (element) => element.props.className === 'dsh-team-card').length >= 3)
 
   // Служебных блоков плагин-менеджера нет.
   assert.equal(find(page, (element) => element.props['data-detail-document'] !== undefined).length, 0)
@@ -215,7 +221,7 @@ test('закреплённая панель: строка sidebar с id plugin-t
   assert.equal(row.options.order, 24)
   assert.equal(row.options.name, 'sidebar.panellist')
   assert.equal(typeof row.options.label, 'function')
-  assert.equal(row.options.label(), 'team.title')
+  assert.equal(row.options.label(), scenario.translations.title)
   assert.equal(typeof row.component, 'function')
 
   // Иконка — эмодзи, размер берётся из props хоста.
@@ -264,6 +270,6 @@ test('выгрузка плагина снимает слушатель и ст�
   assert.equal(row.disposed, true, 'строка левой панели снята')
 })
 
-test('версия поднята на +0.0.1', () => {
-  assert.equal(PACKAGE.version, '1.1.22')
+test('версия не менялась (1.1.23)', () => {
+  assert.equal(PACKAGE.version, '1.1.23')
 })

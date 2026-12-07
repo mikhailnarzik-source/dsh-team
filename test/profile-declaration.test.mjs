@@ -2,9 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-const ROOT = fileURLToPath(new URL('..', import.meta.url))
+import { ROOT, loadClient } from './helpers.mjs'
 
 /** Допустимые стратегии слияния файла в профиле DSH. */
 const MERGE_KINDS = new Set(['byId', 'replace', 'byKey'])
@@ -27,12 +25,10 @@ test('package.json: dsh.profile.files — массив, элементов не�
   const manifest = await readManifest()
   const files = manifest.dsh?.profile?.files
   assert.ok(Array.isArray(files), 'dsh.profile.files — массив')
-  // У «Команды» нет серверных задач: шаблоны лежат в исходниках, история
-  // последних заданий — в localStorage браузера, а это состояние устройства,
-  // которое профиль не переносит. Файлов данных на диске нет.
+  // У «Команды» нет серверных файлов данных: шаблоны, история и чек-лист —
+  // состояние браузера (localStorage), профиль его не переносит.
   assert.deepEqual(files, [], 'объявлять нечего — постоянных файлов данных нет')
 
-  // Если файл когда-нибудь появится, он должен быть объявлен по схеме.
   for (const entry of files) {
     assert.equal(typeof entry.path, 'string', 'path — строка')
     assert.ok(entry.path.trim() !== '', 'path не пустой')
@@ -45,15 +41,27 @@ test('package.json: dsh.profile.files — массив, элементов не�
   }
 })
 
-test('dsh-team: нет файлов данных — только localStorage браузера', async () => {
+test('dsh-team: данные только в localStorage браузера, host не трогает диск', async () => {
   const host = await readFile(join(ROOT, 'index.js'), 'utf8')
   assert.equal(host.includes('node:fs'), false, 'host-часть не работает с файлами')
   assert.equal(host.includes('homedir'), false, 'host-часть не строит путь к домашнему каталогу')
 
   const client = await readFile(join(ROOT, 'client.js'), 'utf8')
-  assert.ok(client.includes("'dsh-team:history'"), 'история заданий — ключ localStorage')
-  assert.ok(client.includes('localStorage.setItem'), 'история пишется в localStorage')
+  for (const key of ['dsh-team:history', 'dsh-team:templates', 'dsh-team:checklist']) {
+    assert.ok(client.includes(`'${key}'`), `ключ localStorage ${key}`)
+  }
   assert.equal(/dsh-team[\\/][\w.-]+\.json/.test(client), false, 'в клиенте нет файлов данных ~/.dsh')
+
+  // Поведение: сохранение шаблона и отметки чек-листа пишут в localStorage.
+  const scenario = loadClient()
+  scenario.module.writeUserTemplates([
+    { id: 'u1', name: 'x', task: 'y', roles: { doer: true }, parallel: true, at: '' },
+  ])
+  scenario.module.writeChecklist({ tests: true })
+  scenario.module.writeHistory([scenario.module.buildHistoryEntry({ task: 'z', roles: {}, parallel: true })])
+  for (const key of ['dsh-team:templates', 'dsh-team:checklist', 'dsh-team:history']) {
+    assert.notEqual(scenario.storage.raw(key), null, `запись в ${key}`)
+  }
 })
 
 test('package.json: существующие части dsh сохранены', async () => {
