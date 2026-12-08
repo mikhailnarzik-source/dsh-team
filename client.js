@@ -1349,7 +1349,8 @@ window.__ModuleLoader__.load({
 .dsh-team-btn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--dsw-alias-border-l4);background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .12s ease,border-color .12s ease,color .12s ease;min-width:0;max-width:100%}
 .dsh-team-btn.is-primary{background:color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);border-color:color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent);color:var(--dsw-alias-brand-primary)}
 .dsh-team-btn.is-small{height:32px}
-.dsh-team-btn.is-danger{color:var(--dsw-alias-label-secondary)}
+.dsh-team-btn.is-danger{background:color-mix(in srgb, var(--dsw-alias-state-error-primary) 14%, transparent);border-color:color-mix(in srgb, var(--dsw-alias-state-error-primary) 50%, transparent);color:var(--dsw-alias-state-error-primary)}
+.dsh-team-task{order:-1}
 .dsh-team-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover)}
 .dsh-team-btn.is-primary:hover:not(:disabled){background:color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, transparent)}
 .dsh-team-btn:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
@@ -2102,7 +2103,7 @@ window.__ModuleLoader__.load({
             ),
             h(
               Card,
-              { title: t('taskLabel') },
+              { title: t('taskLabel'), className: 'dsh-team-task' },
               h('p', { className: 'dsh-team-hint is-plain' }, t('taskHint')),
               h('textarea', {
                 className: 'dsh-team-area',

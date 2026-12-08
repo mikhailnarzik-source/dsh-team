@@ -270,6 +270,6 @@ test('выгрузка плагина снимает слушатель и ст�
   assert.equal(row.disposed, true, 'строка левой панели снята')
 })
 
-test('версия не менялась (1.1.23)', () => {
-  assert.equal(PACKAGE.version, '1.1.23')
+test('версия не менялась (1.1.24)', () => {
+  assert.equal(PACKAGE.version, '1.1.24')
 })
