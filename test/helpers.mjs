@@ -30,7 +30,7 @@ export function makeStorage(seed = {}) {
 }
 
 /** Загрузить client.js и применить к заглушке контекста плагина. */
-export function loadClient(seed = {}) {
+export function loadClient(seed = {}, options = {}) {
   let registration
   const storage = makeStorage(seed)
   const setters = []
@@ -62,6 +62,7 @@ export function loadClient(seed = {}) {
   const navigatorStub = {
     clipboard: {
       writeText: async (text) => {
+        if (options.clipboardFails === true) throw new Error('clipboard denied')
         clipboard.push(text)
       },
     },

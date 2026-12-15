@@ -89,10 +89,17 @@ window.__ModuleLoader__.load({
       exportTemplates: ['Export JSON', 'Экспорт JSON'],
       importTemplates: ['Import JSON', 'Импорт JSON'],
       templatesExported: ['Templates exported.', 'Шаблоны экспортированы.'],
+      templatesCopiedClipboard: [
+        'The file was not saved — templates are copied to the clipboard.',
+        'Файл не сохранён — шаблоны скопированы в буфер обмена.',
+      ],
       templatesImported: ['Templates imported:', 'Импортировано шаблонов:'],
       importFailed: ['Could not import JSON — the file is invalid.', 'Не удалось импортировать JSON — файл некорректный.'],
       importNothing: ['No templates in the file.', 'В файле нет шаблонов.'],
       deleteTemplate: ['Delete', 'Удалить'],
+      deleteConfirm: ['Delete?', 'Удалить?'],
+      templateDeleted: ['Template deleted.', 'Шаблон удалён.'],
+      cancel: ['Cancel', 'Отмена'],
       applyTemplate: ['Apply', 'Применить'],
       rolesLabel: ['Roles', 'Роли'],
       rolesHint: [
@@ -153,12 +160,25 @@ window.__ModuleLoader__.load({
       built: ['Request assembled — check the preview.', 'Задание собрано — проверьте предпросмотр.'],
       copy: ['Copy', 'Скопировать'],
       copied: ['Copied — paste it into the message field.', 'Скопировано — вставьте в поле ввода.'],
+      copyFailed: [
+        'Could not copy to the clipboard — select the request text in the preview and copy it manually.',
+        'Не удалось скопировать в буфер обмена — выделите текст задания в предпросмотре и скопируйте вручную.',
+      ],
       clear: ['Clear', 'Очистить'],
+      clearConfirm: [
+        'Press Clear again to erase the task.',
+        'Нажмите «Очистить» ещё раз, чтобы стереть задачу.',
+      ],
+      confirmClear: ['Clear for sure', 'Точно очистить'],
       export: ['Export .md', 'Экспорт .md'],
       exported: ['Exported — the Markdown file is ready.', 'Экспорт готов — файл Markdown сохранён.'],
       exportFailed: [
         'Export failed — the text is copied to the clipboard instead.',
         'Экспорт не удался — текст скопирован в буфер обмена.',
+      ],
+      exportFailedNotCopied: [
+        'Export failed — could not save the file or copy the text.',
+        'Экспорт не удался — не удалось ни сохранить файл, ни скопировать текст.',
       ],
       checklistLabel: ['Result checklist', 'Чек-лист результата'],
       checklistHint: [
@@ -196,12 +216,14 @@ window.__ModuleLoader__.load({
       ],
       titleApplyUserTemplate: ['Fill the fields from this saved template', 'Заполнить поля из сохранённого шаблона'],
       titleDeleteUserTemplate: ['Delete this template from browser storage', 'Удалить шаблон из хранилища браузера'],
+      titleConfirmDeleteUserTemplate: ['Confirm deletion of this template', 'Подтвердите удаление шаблона'],
       titleExportTemplates: ['Download My templates as a JSON file', 'Скачать «Мои шаблоны» файлом JSON'],
       titleImportTemplates: ['Load templates from a JSON file', 'Загрузить шаблоны из файла JSON'],
       titleRole: ['Include this role in the request', 'Включить роль в задание'],
       titleBuild: ['Assemble the request from the task, roles and values', 'Собрать задание из задачи, ролей и значений'],
       titleCopy: ['Copy the ready request to the clipboard', 'Скопировать готовое задание в буфер обмена'],
       titleClear: ['Clear the task and the request', 'Очистить поле задачи и задание'],
+      titleConfirmClear: ['Press again to erase the task text', 'Нажмите ещё раз, чтобы стереть текст задачи'],
       titleSaveTemplate: [
         'Save the current task and roles to My templates',
         'Сохранить текущее задание и роли в «Мои шаблоны»',
@@ -1209,9 +1231,20 @@ window.__ModuleLoader__.load({
     /** Слить импортированные шаблоны с текущими без дублей по имени и тексту. */
     function mergeUserTemplates(current, incoming) {
       const merged = [...current]
+      const usedIds = new Set(merged.map((item) => item.id))
       for (const entry of incoming) {
         if (merged.some((item) => item.name === entry.name && item.task === entry.task)) continue
-        merged.unshift(entry)
+        // Импортированный файл может принести тот же id, что уже есть, или
+        // два шаблона с одинаковым id. Иначе удаление одного стирает чужие,
+        // а React получает дубли ключей.
+        let id = typeof entry.id === 'string' && entry.id !== '' ? entry.id : `import-${usedIds.size}`
+        if (usedIds.has(id)) {
+          let suffix = 2
+          while (usedIds.has(`${id}-${suffix}`)) suffix += 1
+          id = `${id}-${suffix}`
+        }
+        usedIds.add(id)
+        merged.unshift({ ...entry, id })
       }
       return merged.slice(0, 50)
     }
@@ -1420,7 +1453,7 @@ window.__ModuleLoader__.load({
 .dsh-team-mark{background:color-mix(in srgb, var(--dsw-alias-brand-primary) 20%, transparent);border-radius:4px;padding:0 2px;color:var(--dsw-alias-label-primary);font-weight:600}
 .dsh-team-pending{background:transparent;border-bottom:1px dashed var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-secondary);padding:0 1px}
 .dsh-team-notice{font-size:12.5px;line-height:18px;color:var(--dsw-alias-label-secondary);text-align:justify;hyphens:auto;text-justify:inter-word;overflow-wrap:anywhere}
-.dsh-team-notice.is-error{color:var(--dsw-alias-label-primary);border-left:3px solid var(--dsw-alias-brand-primary);padding-left:8px}
+.dsh-team-notice.is-error{color:var(--dsw-alias-label-primary);border-left:3px solid var(--dsw-alias-state-error-primary);padding-left:8px}
 
 /* Чек-лист */
 .dsh-team-checklist{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 216px), 1fr));gap:8px;min-width:0}
@@ -1529,7 +1562,7 @@ window.__ModuleLoader__.load({
     }
 
     /** Свой шаблон: применить или удалить. */
-    function UserTemplateRow({ entry, t, onApply, onDelete }) {
+    function UserTemplateRow({ entry, t, onApply, onDelete, pendingDelete, onConfirmDelete, onCancelDelete }) {
       return h(
         'div',
         { className: 'dsh-team-user-row', 'data-user-template': entry.id },
@@ -1550,17 +1583,43 @@ window.__ModuleLoader__.load({
           },
           '↗',
         ),
-        h(
-          'button',
-          {
-            type: 'button',
-            className: 'dsh-team-icon-btn',
-            title: t('titleDeleteUserTemplate'),
-            'aria-label': `${t('deleteTemplate')}: ${entry.name}`,
-            onClick: () => onDelete(entry),
-          },
-          '✕',
-        ),
+        pendingDelete === true
+          ? h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-team-btn is-small is-danger',
+                title: t('titleConfirmDeleteUserTemplate'),
+                'aria-label': `${t('titleConfirmDeleteUserTemplate')}: ${entry.name}`,
+                'data-confirm-delete': entry.id,
+                onClick: () => onConfirmDelete(entry),
+              },
+              t('deleteConfirm'),
+            )
+          : h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-team-icon-btn',
+                title: t('titleDeleteUserTemplate'),
+                'aria-label': `${t('deleteTemplate')}: ${entry.name}`,
+                onClick: () => onDelete(entry),
+              },
+              '✕',
+            ),
+        pendingDelete === true
+          ? h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-team-icon-btn',
+                title: t('cancel'),
+                'aria-label': `${t('cancel')}: ${entry.name}`,
+                onClick: () => onCancelDelete(),
+              },
+              '↩',
+            )
+          : null,
       )
     }
 
@@ -1643,8 +1702,8 @@ window.__ModuleLoader__.load({
       const [task, setTask] = React.useState(typeof initial.task === 'string' ? initial.task : '')
       const [roles, setRoles] = React.useState(() => normalizeRoles(initial.roles ?? DEFAULT_ROLES))
       const [parallel, setParallel] = React.useState(initial.parallel !== false)
-      const [notice, setNotice] = React.useState('')
-      const [noticeKind, setNoticeKind] = React.useState('ok')
+      const [notice, setNotice] = React.useState(typeof initial.notice === 'string' ? initial.notice : '')
+      const [noticeKind, setNoticeKind] = React.useState(initial.noticeKind === 'error' ? 'error' : 'ok')
       const [values, setValues] = React.useState({
         workspace: '',
         plugin: '',
@@ -1662,6 +1721,13 @@ window.__ModuleLoader__.load({
         initial.checklist !== null && typeof initial.checklist === 'object' ? normalizeChecklist(initial.checklist) : readChecklist(),
       )
       const [history, setHistory] = React.useState(() => (Array.isArray(initial.history) ? initial.history : readHistory()))
+      // Подтверждение опасных действий: удаление своего шаблона и очистка
+      // длинного текста задачи. Хуки добавлены в конец, чтобы порядок старых
+      // состояний не сдвигался.
+      const [pendingDeleteId, setPendingDeleteId] = React.useState(
+        typeof initial.pendingDeleteId === 'string' ? initial.pendingDeleteId : '',
+      )
+      const [pendingClear, setPendingClear] = React.useState(initial.pendingClear === true)
 
       const hasTask = task.trim() !== ''
       const prepared = hasTask ? buildRequest({ task, roles, parallel, checklist, values }) : ''
@@ -1687,6 +1753,7 @@ window.__ModuleLoader__.load({
         setTask(String(item.prompt ?? ''))
         setRoles(normalizeRoles(item.roles))
         setParallel(item.parallel !== false)
+        setPendingClear(false)
         notify(t('templateApplied'))
       }
 
@@ -1694,6 +1761,7 @@ window.__ModuleLoader__.load({
         setTask(entry.task)
         setRoles(normalizeRoles(entry.roles))
         setParallel(entry.parallel)
+        setPendingClear(false)
         notify(t('templateApplied'))
       }
 
@@ -1702,7 +1770,11 @@ window.__ModuleLoader__.load({
           notify(t('needTask'), 'error')
           return
         }
-        await copyToClipboard(prepared)
+        const copied = await copyToClipboard(prepared)
+        if (!copied) {
+          notify(t('copyFailed'), 'error')
+          return
+        }
         const next = addHistoryEntry(history, buildHistoryEntry({ task, roles, parallel }))
         setHistory(next)
         writeHistory(next)
@@ -1718,6 +1790,12 @@ window.__ModuleLoader__.load({
       }
 
       const clear = () => {
+        if (hasTask && !pendingClear) {
+          setPendingClear(true)
+          notify(t('clearConfirm'))
+          return
+        }
+        setPendingClear(false)
         setTask('')
         setNotice('')
         setNoticeKind('ok')
@@ -1741,14 +1819,19 @@ window.__ModuleLoader__.load({
         const next = userTemplates.filter((item) => item.id !== entry.id)
         setUserTemplates(next)
         writeUserTemplates(next)
-        notify('')
+        setPendingDeleteId('')
+        notify(t('templateDeleted'))
       }
 
       const exportUserTemplates = async () => {
         const text = serializeUserTemplates(userTemplates)
         const saved = downloadText(TEMPLATES_EXPORT_FILE, text, 'application/json;charset=utf-8')
-        if (!saved) await copyToClipboard(text)
-        notify(t('templatesExported'))
+        if (saved) {
+          notify(t('templatesExported'))
+          return
+        }
+        const copied = await copyToClipboard(text)
+        notify(copied ? t('templatesCopiedClipboard') : t('exportFailedNotCopied'), copied ? 'ok' : 'error')
       }
 
       const importUserTemplates = async (event) => {
@@ -1784,14 +1867,19 @@ window.__ModuleLoader__.load({
         }
         const text = buildMarkdown({ task, roles, checklist, values })
         const saved = downloadText(TASK_EXPORT_FILE, text)
-        if (!saved) await copyToClipboard(text)
-        notify(saved ? t('exported') : t('exportFailed'))
+        if (saved) {
+          notify(t('exported'))
+          return
+        }
+        const copied = await copyToClipboard(text)
+        notify(copied ? t('exportFailed') : t('exportFailedNotCopied'), copied ? 'ok' : 'error')
       }
 
       const repeatEntry = (entry) => {
         setTask(entry.task)
         setRoles(normalizeRoles(entry.roles))
         setParallel(entry.parallel)
+        setPendingClear(false)
         notify('')
       }
 
@@ -1821,6 +1909,8 @@ window.__ModuleLoader__.load({
         setHistory(readHistory())
         setUserTemplates(readUserTemplates())
         setChecklist(readChecklist())
+        setPendingDeleteId('')
+        setPendingClear(false)
         setNotice('')
         setNoticeKind('ok')
       }
@@ -2001,7 +2091,16 @@ window.__ModuleLoader__.load({
                         entry,
                         t,
                         onApply: applyUserTemplate,
-                        onDelete: deleteUserTemplate,
+                        pendingDelete: pendingDeleteId === entry.id,
+                        onDelete: (item) => {
+                          setPendingDeleteId(item.id)
+                          notify(t('titleConfirmDeleteUserTemplate'))
+                        },
+                        onConfirmDelete: deleteUserTemplate,
+                        onCancelDelete: () => {
+                          setPendingDeleteId('')
+                          notify('')
+                        },
                       }),
                     ),
                   ),
@@ -2111,7 +2210,10 @@ window.__ModuleLoader__.load({
                 title: t('taskHint'),
                 'aria-label': t('taskLabel'),
                 value: task,
-                onChange: (event) => setTask(event.target.value),
+                onChange: (event) => {
+                  setTask(event.target.value)
+                  setPendingClear(false)
+                },
               }),
               h(
                 'label',
@@ -2162,8 +2264,13 @@ window.__ModuleLoader__.load({
                 ),
                 h(
                   'button',
-                  { type: 'button', className: 'dsh-team-btn is-danger', title: t('titleClear'), onClick: clear },
-                  t('clear'),
+                  {
+                    type: 'button',
+                    className: 'dsh-team-btn is-danger',
+                    title: pendingClear && hasTask ? t('titleConfirmClear') : t('titleClear'),
+                    onClick: clear,
+                  },
+                  pendingClear && hasTask ? t('confirmClear') : t('clear'),
                 ),
               ),
             ),
@@ -2181,7 +2288,11 @@ window.__ModuleLoader__.load({
                 ? null
                 : h(
                     'span',
-                    { className: noticeKind === 'error' ? 'dsh-team-notice is-error' : 'dsh-team-notice' },
+                    {
+                      className: noticeKind === 'error' ? 'dsh-team-notice is-error' : 'dsh-team-notice',
+                      role: noticeKind === 'error' ? 'alert' : 'status',
+                      'aria-live': noticeKind === 'error' ? 'assertive' : 'polite',
+                    },
                     notice,
                   ),
             ),

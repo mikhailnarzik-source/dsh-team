@@ -90,11 +90,22 @@ test('U2: свой шаблон переживает перезапуск и в�
   assert.equal(second.setters[3].value.researcher, true, 'роли из шаблона')
   assert.equal(second.setters[4].value, false, 'порядок из шаблона')
 
-  // Удаление: строка ушла и хранилище обновлено.
+  // Удаление: первый клик только спрашивает подтверждение, шаблон ещё на месте.
   const remove = findAll(rows[0], (element) => element.type === 'button')[1]
   remove.props.onClick()
-  assert.equal(second.setters[9].value.length, 0)
-  assert.equal(JSON.parse(second.storage.raw('dsh-team:templates')).length, 0)
+  assert.equal(second.setters[12].value, stored[0].id, 'первый клик запоминает шаблон для подтверждения')
+  assert.equal(second.setters[9].called, false, 'без подтверждения шаблон не удаляется')
+  assert.equal(JSON.parse(second.storage.raw('dsh-team:templates')).length, 1)
+
+  // Подтверждение: строка ушла и хранилище обновлено.
+  const third = loadClient({ 'dsh-team:templates': stored })
+  const confirmView = renderTeam(third, { userTemplates: stored, pendingDeleteId: stored[0].id })
+  const confirm = findAll(confirmView.page, (element) => element.type === 'button' && element.props?.['data-confirm-delete'] !== undefined)[0]
+  assert.ok(confirm, 'кнопка подтверждения удаления появилась')
+  confirm.props.onClick()
+  assert.equal(third.setters[9].value.length, 0)
+  assert.equal(JSON.parse(third.storage.raw('dsh-team:templates')).length, 0)
+  assert.equal(third.setters[12].value, '', 'после удаления подтверждение сбрасывается')
 })
 
 test('U7: экспорт и импорт JSON — полный круг, ошибки и дубли', async () => {
@@ -146,7 +157,7 @@ test('U7: экспорт и импорт JSON — полный круг, оши�
   await flush()
   assert.equal(ui.clipboard.length, 1, 'JSON ушёл в буфер обмена')
   assert.match(ui.clipboard[0], /"Ревью синхронизации"/)
-  assert.equal(ui.setters[5].value, t('templatesExported'))
+  assert.equal(ui.setters[5].value, t('templatesCopiedClipboard'), 'честно: файл не сохранён, ушло в буфер')
 
   const fileInput = findAll(screen.page, (element) => element.type === 'input' && element.props.type === 'file')[0]
   assert.ok(fileInput, 'скрытый input для импорта')
