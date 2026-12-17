@@ -144,7 +144,7 @@ test('buildRequestParts: подставленные значения помеч�
 })
 
 test('UI ролей и порядка: 11 карточек, этапы в панели по порядку', () => {
-  const { page, css } = renderTeam(client)
+  const { page, css } = renderTeam(client, { tab: 'roles' })
   const roleCards = findAll(page, (element) => /^dsh-team-role( |$)/.test(String(element.props.className ?? '')))
   assert.equal(roleCards.length, module.ROLES.length, 'карточка на каждую роль')
   for (const [index, card] of roleCards.entries()) {

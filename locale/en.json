@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Team",
-    "description": "Helps you put together a task for several assistants: pick a template, describe the task, tick the roles — the panel builds a ready request. Then press “Copy” and paste it into the message field. The panel lives under Settings → Plugins → the “Team” card. The plugin launches nothing by itself: it only prepares the request, and the agent runs the assistants.",
+    "description": "Helps you build a task for several assistants and send it to a chosen DSH session: ready templates, clear steps, roles and work order, your own templates and history. The panel lives under Settings → Plugins → the “Team” card and in the sidebar. The plugin does not launch assistants itself: the request is sent as a message to the session and its agent runs them.",
     "detail": "docs/DETAIL.md"
   }
 }

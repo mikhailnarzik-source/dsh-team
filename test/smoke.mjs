@@ -53,21 +53,26 @@ assert.deepEqual(plain(module.TASK_TEMPLATES.map((item) => item.id)), [
   'restore-data',
 ])
 
-/* Страница рисуется: каркас, каталог, роли, план. */
+/* Страница рисуется: каркас, вкладки, шаблоны; роли и план — на своей вкладке. */
 const { page } = renderTeam(client)
 assert.equal(page.type, 'div')
 assert.equal(page.props.className, 'dsh-team-page')
 assert.equal(page.props.style.maxWidth, 960)
 assert.equal(
-  findAll(page, (element) => element.props.className === 'dsh-team-catalog-row').length,
+  findAll(page, (element) => String(element.props.className ?? '').split(' ').includes('dsh-team-template')).length,
   module.TASK_TEMPLATES.length,
 )
 assert.equal(
-  findAll(page, (element) => /^dsh-team-role( |$)/.test(String(element.props.className ?? ''))).length,
+  findAll(page, (element) => String(element.props.className ?? '').split(' ').includes('dsh-team-tab')).length,
+  module.TABS.length,
+)
+const rolesPage = renderTeam(client, { tab: 'roles' }).page
+assert.equal(
+  findAll(rolesPage, (element) => /^dsh-team-role( |$)/.test(String(element.props.className ?? ''))).length,
   module.ROLES.length,
 )
 assert.deepEqual(
-  plain(findAll(page, (element) => element.props.className === 'dsh-team-plan-step').map((step) => step.props['data-stage'])),
+  plain(findAll(rolesPage, (element) => element.props.className === 'dsh-team-plan-step').map((step) => step.props['data-stage'])),
   ['analyze', 'implement', 'verify'],
 )
 

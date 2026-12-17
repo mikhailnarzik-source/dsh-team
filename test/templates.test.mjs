@@ -59,7 +59,7 @@ test('renderTemplate: шесть переменных, пустые значен
 test('U2: свой шаблон переживает перезапуск и виден в «Моих шаблонах»', () => {
   const task = 'Провести ревью моста синхронизации и предложить три фикса.'
   const first = loadClient()
-  const { page } = renderTeam(first, { task, roles: { researcher: true, checker: true }, parallel: false })
+  const { page } = renderTeam(first, { task, tab: 'templates', roles: { researcher: true, checker: true }, parallel: false })
   const save = buttonByTitle(page, t('titleSaveTemplate'))
   assert.ok(save, 'кнопка «Сохранить шаблон»')
   save.props.onClick()
@@ -77,7 +77,7 @@ test('U2: свой шаблон переживает перезапуск и в�
 
   // «Перезапуск»: новый клиент с тем же хранилищем.
   const second = loadClient({ 'dsh-team:templates': stored })
-  const restarted = renderTeam(second)
+  const restarted = renderTeam(second, { tab: 'templates' })
   const rows = findAll(restarted.page, (element) => element.props.className === 'dsh-team-user-row')
   assert.equal(rows.length, 1, 'сохранённый шаблон виден после перезапуска')
   assert.ok(textsOf(rows[0]).join(' ').includes(stored[0].name))
@@ -99,7 +99,7 @@ test('U2: свой шаблон переживает перезапуск и в�
 
   // Подтверждение: строка ушла и хранилище обновлено.
   const third = loadClient({ 'dsh-team:templates': stored })
-  const confirmView = renderTeam(third, { userTemplates: stored, pendingDeleteId: stored[0].id })
+  const confirmView = renderTeam(third, { tab: 'templates', userTemplates: stored, pendingDeleteId: stored[0].id })
   const confirm = findAll(confirmView.page, (element) => element.type === 'button' && element.props?.['data-confirm-delete'] !== undefined)[0]
   assert.ok(confirm, 'кнопка подтверждения удаления появилась')
   confirm.props.onClick()
@@ -151,7 +151,7 @@ test('U7: экспорт и импорт JSON — полный круг, оши�
 
   // UI: экспорт без документа уходит в буфер обмена, импорт читает File.
   const ui = loadClient()
-  const screen = renderTeam(ui, { userTemplates: templates })
+  const screen = renderTeam(ui, { tab: 'templates', userTemplates: templates })
   const exportButton = buttonByTitle(screen.page, t('titleExportTemplates'))
   exportButton.props.onClick()
   await flush()
@@ -221,7 +221,7 @@ test('U8: экспорт Markdown — заголовок, порядок эта�
 
 test('U9: чек-лист результата — отметки, задание, перезапуск, сброс', () => {
   const first = loadClient()
-  const screen = renderTeam(first, { task: 'задача', roles: { doer: true }, checklist: { tests: true, report: true } })
+  const screen = renderTeam(first, { tab: 'roles', task: 'задача', roles: { doer: true }, checklist: { tests: true, report: true } })
   const items = findAll(screen.page, (element) => /^dsh-team-check( |$)/.test(String(element.props.className ?? '')) && element.props['data-check'])
   assert.equal(items.length, 7, 'семь пунктов чек-листа')
   const progress = findAll(screen.page, (element) => element.props.className === 'dsh-team-progress')[0]
@@ -237,7 +237,7 @@ test('U9: чек-лист результата — отметки, задани�
 
   // Перезапуск: отметки читаются из localStorage.
   const second = loadClient({ 'dsh-team:checklist': { tests: true, docs: true } })
-  const restarted = renderTeam(second)
+  const restarted = renderTeam(second, { tab: 'roles' })
   const restartedItems = findAll(restarted.page, (element) => element.props['data-check'])
   const checked = restartedItems.filter(
     (item) => findAll(item, (element) => element.type === 'input')[0].props.checked,
@@ -266,7 +266,8 @@ test('F5: поля переменных и подсветка подстанов
 
   const inputs = findAll(page, (element) => element.type === 'input' && element.props['data-variable'] !== undefined)
   const fieldIds = inputs.map((input) => input.props['data-variable'])
-  assert.deepEqual(fieldIds, ['workspace', 'plugin', 'file', 'session', 'branch'], 'пять полей переменных')
+  assert.deepEqual(fieldIds, ['workspace', 'plugin', 'file'], 'показаны только поля, которые реально есть в тексте')
+  assert.equal(findAll(page, (element) => element.props?.className === 'dsh-team-value-missing').length, 2, 'подсказки только у пустых значений')
   const date = findAll(page, (element) => element.props['data-variable'] === 'date' && element.type === 'span')[0]
   assert.equal(textsOf(date).join(''), '2026-12-07', 'дата в чипе')
 

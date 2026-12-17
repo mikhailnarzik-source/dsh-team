@@ -14,6 +14,25 @@ export const ROOT = fileURLToPath(new URL('..', import.meta.url))
 export const SOURCE = await readFile(new URL('../client.js', import.meta.url), 'utf8')
 export const PACKAGE = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 
+/** Снимок списка сессий DSH для стандартного хука useSessions. */
+export const TEST_SESSIONS_STATE = {
+  ids: ['session-a', 'sub-1', 'session-b'],
+  byId: {
+    'session-a': { id: 'session-a', displayTitle: 'Основная сессия', updatedAt: 200, origin: 'agent', cwd: 'C:\\harness' },
+    'session-b': { id: 'session-b', displayTitle: 'Другая сессия', updatedAt: 100, origin: 'agent', cwd: 'C:\\work' },
+    'sub-1': { id: 'sub-1', displayTitle: 'Субагент', updatedAt: 300, origin: 'subagent', cwd: 'C:\\harness' },
+  },
+  phase: 'ready',
+  projectionsBySession: {},
+}
+
+/** Пропсы слота DSH с рабочим хуком списка сессий. */
+export function sessionsProps() {
+  return {
+    useSessions: (selector) => selector(TEST_SESSIONS_STATE),
+  }
+}
+
 /** Хранилище под localStorage: seed — объект {ключ: значение} (значение не строка). */
 export function makeStorage(seed = {}) {
   const map = new Map()
@@ -101,6 +120,9 @@ export function loadClient(seed = {}, options = {}) {
       },
     },
     effect: (fn) => fn(),
+    get(name) {
+      return options.services === undefined ? undefined : options.services[name]
+    },
   })
 
   return {
@@ -162,8 +184,8 @@ export function pageCss(page) {
 }
 
 /** Отрисовать страницу «Команда» с необязательным начальным состоянием. */
-export function renderTeam(client, initial) {
-  const page = expand(client.module.TeamPage(initial === undefined ? {} : { initial }))
+export function renderTeam(client, initial, props) {
+  const page = expand(client.module.TeamPage({ ...(props ?? {}), initial: initial === undefined ? {} : initial }))
   return { page, css: pageCss(page) }
 }
 

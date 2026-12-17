@@ -44,9 +44,85 @@ window.__ModuleLoader__.load({
       title: ['Team', 'Команда'],
       heading: ['Team of assistants', 'Команда помощников'],
       hint: [
-        'Pick a template on the left, choose roles and values — the panel assembles a ready request. Paste it into the message field and send.',
-        'Выберите шаблон слева, отметьте роли и значения — панель соберёт готовое задание. Останется вставить его в поле ввода и отправить.',
+        'Pick a template, describe the task and send it to a session — the agent will run the helpers and bring back a summary.',
+        'Выберите шаблон, опишите задачу и отправьте её в сессию — агент запустит помощников и пришлёт сводку.',
       ],
+      tabsLabel: ['Team sections', 'Разделы «Команды»'],
+      tabBuild: ['Build a request', 'Собрать задание'],
+      tabRoles: ['Roles and order', 'Роли и порядок'],
+      tabTemplates: ['My templates', 'Мои шаблоны'],
+      tabHistory: ['History', 'История'],
+      tabBuildHint: ['Pick a template, describe the task and send it to a session', 'Выбрать шаблон, описать задачу и отправить её в сессию'],
+      tabRolesHint: ['Who helps and in what order the work goes', 'Кого позвать и в каком порядке идёт работа'],
+      tabTemplatesHint: ['Save the current task or load your own templates', 'Сохранить текущее задание или загрузить свои шаблоны'],
+      tabHistoryHint: ['Your notes about copied and sent tasks', 'Ваши отметки о скопированных и отправленных заданиях'],
+      stepTemplate: ['1. Choose a template', '1. Выберите готовый шаблон'],
+      stepTemplateHint: [
+        'A template is a ready-made request. It fills the text and marks the needed roles and order. Pick a suitable one — or skip it and write your task below.',
+        'Шаблон — это готовая заготовка задания. Он подставит текст, отметит нужные роли и порядок. Возьмите подходящий — или пропустите этот шаг и напишите задачу ниже.',
+      ],
+      templateChosen: ['Template: {name}', 'Шаблон: {name}'],
+      dropTemplate: ['Remove template', 'Убрать шаблон'],
+      titleDropTemplate: ['Clear the template choice — the task text stays', 'Сбросить выбор шаблона — текст задачи останется'],
+      stepTask: ['2. Describe the task', '2. Опишите задачу'],
+      stepValues: ['3. Fill in the values', '3. Заполните значения'],
+      variablesNone: [
+        'The text has no placeholders — there is nothing to fill in. You can type {workspace} or {file} straight into the task if needed.',
+        'В тексте нет подстановок — заполнять нечего. При необходимости впишите {workspace} или {file} прямо в задачу.',
+      ],
+      valueMissing: ['Empty — {placeholder} stays in the request', 'Пусто — в задании останется {placeholder}'],
+      stepTeam: ['4. Who to invite', '4. Кого позвать'],
+      rolesSummaryHint: [
+        'The template already marked the right helpers. You can add or remove roles and change the order on the “Roles and order” tab.',
+        'Шаблон уже отметил подходящих помощников. Добавить или убрать роли и изменить порядок можно на вкладке «Роли и порядок».',
+      ],
+      editRoles: ['Edit roles and order', 'Изменить роли и порядок'],
+      titleEditRoles: ['Open the “Roles and order” tab', 'Открыть вкладку «Роли и порядок»'],
+      stepSend: ['5. Send to the team', '5. Отправьте команде'],
+      sendToLabel: ['Which session to send to', 'В какую сессию отправить'],
+      sendPlaceholder: ['Choose a session…', 'Выберите сессию…'],
+      sendHint: [
+        'The request goes as a message to the chosen session. The agent of that session will start the helpers and bring back a summary — the plugin itself does not launch them.',
+        'Задание уйдёт сообщением в выбранную сессию. Агент этой сессии запустит помощников и пришлёт сводку — сам плагин помощников не запускает.',
+      ],
+      send: ['Send to session', 'Отправить в сессию'],
+      sending: ['Sending…', 'Отправляю…'],
+      titleSend: ['Send the ready request as a message to the chosen session', 'Отправить готовое задание сообщением в выбранную сессию'],
+      needSession: ['Choose the session to send the request to first.', 'Сначала выберите сессию, в которую отправить задание.'],
+      sendUnavailable: ['The session service is unavailable right now. Copy or export the request instead.', 'Сервис сессий сейчас недоступен. Скопируйте задание или скачайте его файлом.'],
+      sendFailed: ['Could not send the request.', 'Не удалось отправить задание.'],
+      sent: ['The request has been sent to the chosen session.', 'Задание отправлено в выбранную сессию.'],
+      sentToBlock: ['Sent to session “{title}”', 'Отправлено в сессию «{title}»'],
+      openSession: ['Open session', 'Открыть сессию'],
+      titleOpenSession: ['Open this session in DSH', 'Открыть эту сессию в DSH'],
+      openUnavailable: ['Could not open the session — the navigation service is unavailable.', 'Не удалось открыть сессию — сервис навигации недоступен.'],
+      noSessions: ['No sessions available. Create a session in DSH and come back — or copy the request.', 'Нет доступных сессий. Создайте сессию в DSH и вернитесь сюда — или скопируйте задание.'],
+      sendHookUnavailable: ['Session sending is not available in this window. Copy the request or export it as a file.', 'Отправка в сессию в этом окне недоступна. Скопируйте задание или выгрузите его файлом.'],
+      sessionUntitled: ['Untitled session', 'Сессия без названия'],
+      previewToggle: ['Show the ready request text', 'Показать готовый текст задания'],
+      previewNote: [
+        'This is what the agent will see. Filled values are highlighted; empty ones stay as {workspace}.',
+        'Так задание увидит агент. Подставленные значения подсвечены, пустые остались как {workspace}.',
+      ],
+      rolesTabHint: [
+        'Tick the helpers you need. A tick means the role goes into the request. The template already marked suitable roles — remove extras or add missing ones. Each card says what the role does and what it returns.',
+        'Отметьте нужных помощников. Галочка — роль попадёт в задание. Шаблон уже отметил подходящих — уберите лишних или добавьте недостающих. На каждой карточке написано, что роль делает и что вернёт.',
+      ],
+      parallelHint: [
+        'On — roles of one stage work at the same time (faster). Off — strictly one after another. Stages always go in order regardless.',
+        'Включено — роли одного этапа работают одновременно (быстрее). Выключено — строго по очереди. На порядок этапов это не влияет: они всегда идут друг за другом.',
+      ],
+      backToBuild: ['Back to the request', 'Вернуться к заданию'],
+      titleBackToBuild: ['Return to the “Build a request” tab', 'Вернуться на вкладку «Собрать задание»'],
+      saveCurrentLabel: ['Save the current task as a template', 'Сохранить текущее задание как шаблон'],
+      saveTemplateHint: ['The task text, chosen roles and order are saved. You will see the template in the list below.', 'Сохранятся текст задачи, выбранные роли и порядок. Шаблон появится в списке ниже.'],
+      saveNeedsTask: ['There is no task yet. Describe it on the “Build a request” tab first.', 'Задачи пока нет. Сначала опишите её на вкладке «Собрать задание».'],
+      myTemplatesIntro: ['Your templates are stored in this browser. Press ↗ to put a template into the task.', 'Ваши шаблоны хранятся в этом браузере. Нажмите ↗, чтобы подставить шаблон в задание.'],
+      historyTabHint: [
+        'This is your manual board. Copying adds the task to “Sent”; sending to a session adds it to “In progress”. The → and ✓ buttons move your mark — they are only for you.',
+        'Это ваша ручная доска. Копирование добавляет задание в «Отправлено», отправка в сессию — в «В работе». Кнопки → и ✓ двигают отметку — она только для вас.',
+      ],
+      entrySession: ['Session: {title}', 'Сессия: {title}'],
       refresh: ['Refresh', 'Обновить'],
       chipParallel: ['In parallel', 'Параллельно'],
       chipSequential: ['One by one', 'По очереди'],
@@ -83,8 +159,8 @@ window.__ModuleLoader__.load({
       ],
       myTemplatesLabel: ['My templates', 'Мои шаблоны'],
       myTemplatesEmpty: [
-        'Saved templates appear here. Save the current task to reuse it.',
-        'Сохранённые шаблоны появятся здесь. Сохраните текущее задание, чтобы повторить его.',
+        'Nothing here yet. Save the current task as a template on this tab — it will appear here.',
+        'Пока пусто. Сохраните текущее задание как шаблон на этой вкладке — он появится здесь.',
       ],
       exportTemplates: ['Export JSON', 'Экспорт JSON'],
       importTemplates: ['Import JSON', 'Импорт JSON'],
@@ -103,8 +179,8 @@ window.__ModuleLoader__.load({
       applyTemplate: ['Apply', 'Применить'],
       rolesLabel: ['Roles', 'Роли'],
       rolesHint: [
-        'Each role does its stage and returns a result to the next one. Stages run in order, roles inside a stage run in parallel.',
-        'Каждая роль делает свой этап и передаёт результат следующей. Этапы идут по порядку, роли внутри этапа работают параллельно.',
+        'A tick means the helper takes part in the request. Each role says what it does and what it returns. Stages go in order; roles of one stage can run at the same time.',
+        'Галочка — помощник участвует в задании. У каждой роли написано, что она делает и что вернёт. Этапы идут по порядку; роли одного этапа можно запустить одновременно.',
       ],
       roleDoes: ['Does', 'Делает'],
       roleReturns: ['Returns', 'Вернёт'],
@@ -130,8 +206,8 @@ window.__ModuleLoader__.load({
         'Например: проверь плагин синхронизации и предложи три исправления',
       ],
       taskHint: [
-        'The text can be edited — the request is assembled from it.',
-        'Текст можно править — задание собирается из него.',
+        'Write it like a normal message. The text is editable — the request is assembled from it.',
+        'Пишите как обычное сообщение. Текст можно править — из него собирается задание.',
       ],
       nameLabel: ['Template name', 'Название шаблона'],
       namePlaceholder: ['For example: Sync review', 'Например: Ревью синхронизации'],
@@ -140,8 +216,8 @@ window.__ModuleLoader__.load({
       needTask: ['Add a task description first.', 'Сначала опишите задачу.'],
       variablesLabel: ['Values to substitute', 'Значения для подстановки'],
       variablesHint: [
-        'Empty fields stay as {workspace} — fill them in by hand later.',
-        'Пустые поля останутся как {workspace} — их можно дописать вручную.',
+        'Fill in the values used by the text. An empty field stays in the request as {workspace} — you can finish it later.',
+        'Заполните значения, которые использует текст. Пустое поле останется в задании как {workspace} — его можно дописать позже.',
       ],
       workspaceLabel: ['Workspace', 'Рабочая папка'],
       workspacePlaceholder: ['for example: E:\\Projects\\app', 'например: E:\\Projects\\app'],
@@ -182,13 +258,13 @@ window.__ModuleLoader__.load({
       ],
       checklistLabel: ['Result checklist', 'Чек-лист результата'],
       checklistHint: [
-        'Mark what the team must return. The marks go into the request and the export.',
-        'Отметьте, что команда должна вернуть. Отметки попадут в задание и экспорт.',
+        'Tick what the team must check and describe in its final report. The marks go into the request and the export. It is a request, not an automatic check.',
+        'Отметьте, что команда должна проверить и описать в итоговом отчёте. Отметки попадут в текст задания и в экспорт. Это просьба, а не автоматическая проверка.',
       ],
       checklistProgress: ['Done', 'Готово'],
       checklistReset: ['Reset marks', 'Сбросить отметки'],
       historyLabel: ['History board', 'История'],
-      historyEmpty: ['Copied requests appear here.', 'Скопированные задания появятся здесь.'],
+      historyEmpty: ['Copied and sent requests will appear here.', 'Скопированные и отправленные задания появятся здесь.'],
       statusSent: ['Sent', 'Отправлено'],
       statusWork: ['In progress', 'В работе'],
       statusDone: ['Done', 'Готово'],
@@ -253,7 +329,7 @@ window.__ModuleLoader__.load({
       ],
       titleMark: ['Substituted value', 'Подставленное значение'],
       titlePending: ['Empty value — the placeholder stays', 'Пустое значение — плейсхолдер остался'],
-      parallelLabel: ['Run roles in parallel', 'Запустить роли параллельно'],
+      parallelLabel: ['Run roles of one stage at the same time', 'Одновременно запускать роли одного этапа'],
       orderRule: [
         'Rule: a role does only its stage and passes the result to the next one; roles in the same stage run in parallel. The integrator merges the results into one answer.',
         'Правило: роль делает только свой этап и передаёт результат следующей; роли одного этапа работают параллельно. Интегратор сводит результаты в один ответ.',
@@ -464,6 +540,15 @@ window.__ModuleLoader__.load({
       { id: 'clean', labelKey: 'checkClean' },
       { id: 'docs', labelKey: 'checkDocs' },
     ]
+
+    /** Вкладки страницы: сборка задания, роли, свои шаблоны и история. */
+    const TABS = [
+      { id: 'build', labelKey: 'tabBuild', hintKey: 'tabBuildHint' },
+      { id: 'roles', labelKey: 'tabRoles', hintKey: 'tabRolesHint' },
+      { id: 'templates', labelKey: 'tabTemplates', hintKey: 'tabTemplatesHint' },
+      { id: 'history', labelKey: 'tabHistory', hintKey: 'tabHistoryHint' },
+    ]
+    const TAB_IDS = TABS.map((tab) => tab.id)
 
     /** Категории каталога: восемь сценариев из задания. */
     const CATEGORIES = [
@@ -829,7 +914,47 @@ window.__ModuleLoader__.load({
       },
     ]
 
-    let translate = (key) => key
+    /** Контекст плагина: через него доступны необязательные сервисы DSH. */
+    let teamContext = null
+    /** Привязанный переводчик хоста: запасной вариант для незнакомых ключей. */
+    let hostTranslate = (key) => key
+
+    /** Активный словарь этого модуля: ru для русского, иначе en. */
+    function ownDictionary() {
+      let active = ''
+      try {
+        const snapshot = teamContext?.locale?.getLocale?.()
+        active = String(snapshot?.active ?? '')
+      } catch {
+        // без сервиса локали считаем язык русским
+      }
+      return active.toLowerCase().startsWith('ru') ? ru : (active === '' ? ru : en)
+    }
+
+    /**
+     * Свой словарь важнее зарегистрированного в хосте: после горячей замены
+     * модуля старый словарь может не знать новых ключей, и страница показала бы
+     * голые имена вместо текста. Незнакомые ключи добираем у хоста.
+     */
+    let translate = (key) => {
+      const own = ownDictionary()[key]
+      if (typeof own === 'string') return own
+      return typeof hostTranslate === 'function' ? hostTranslate(key) : key
+    }
+
+    /** Необязательный клиентский сервис DSH: его отсутствие не ломает страницу. */
+    function teamService(name) {
+      if (teamContext === null || teamContext === undefined) return undefined
+      try {
+        if (typeof teamContext.get === 'function') {
+          const service = teamContext.get(name)
+          if (service !== undefined && service !== null) return service
+        }
+        return teamContext[name]
+      } catch {
+        return undefined
+      }
+    }
 
     /* --- Чистые функции: подстановка, порядок, задание, Markdown ---------- */
 
@@ -865,6 +990,23 @@ window.__ModuleLoader__.load({
       return text.replace(PLACEHOLDER_RE, (match, key) =>
         resolved[key] === '' ? match : resolved[key],
       )
+    }
+
+    /** Какие подстановки реально встречаются в тексте задания. */
+    function usedPlaceholders(text) {
+      const ids = new Set()
+      String(text ?? '').replace(PLACEHOLDER_RE, (match, key) => {
+        ids.add(key)
+        return match
+      })
+      return ids
+    }
+
+    /** Подставить значения в короткую подпись интерфейса (без плейсхолдеров задания). */
+    function formatText(template, vars = {}) {
+      let out = String(template ?? '')
+      for (const [key, value] of Object.entries(vars)) out = out.split(`{${key}}`).join(String(value ?? ''))
+      return out
     }
 
     /**
@@ -1106,15 +1248,18 @@ window.__ModuleLoader__.load({
       return STATUS_BY_ID.has(status) ? status : 'sent'
     }
 
-    /** Запись истории: текст, роли, порядок, статус и время. */
-    function buildHistoryEntry({ task, roles, parallel = true, status = 'sent' } = {}) {
-      return {
+    /** Запись истории: текст, роли, порядок, статус, время и (если отправлено) сессия. */
+    function buildHistoryEntry({ task, roles, parallel = true, status = 'sent', sessionId = '', sessionTitle = '' } = {}) {
+      const entry = {
         task: String(task ?? ''),
         roles: normalizeRoles(roles),
         parallel: Boolean(parallel),
         status: normalizeStatus(status),
         at: new Date().toISOString(),
       }
+      if (String(sessionId ?? '') !== '') entry.sessionId = String(sessionId)
+      if (String(sessionTitle ?? '') !== '') entry.sessionTitle = String(sessionTitle)
+      return entry
     }
 
     function readHistory() {
@@ -1122,13 +1267,18 @@ window.__ModuleLoader__.load({
       if (!Array.isArray(parsed)) return []
       return parsed
         .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.task === 'string')
-        .map((entry) => ({
-          task: entry.task,
-          roles: normalizeRoles(entry.roles),
-          parallel: entry.parallel !== false,
-          status: normalizeStatus(entry.status),
-          at: typeof entry.at === 'string' ? entry.at : new Date().toISOString(),
-        }))
+        .map((entry) => {
+          const copy = {
+            task: entry.task,
+            roles: normalizeRoles(entry.roles),
+            parallel: entry.parallel !== false,
+            status: normalizeStatus(entry.status),
+            at: typeof entry.at === 'string' ? entry.at : new Date().toISOString(),
+          }
+          if (typeof entry.sessionId === 'string' && entry.sessionId !== '') copy.sessionId = entry.sessionId
+          if (typeof entry.sessionTitle === 'string' && entry.sessionTitle !== '') copy.sessionTitle = entry.sessionTitle
+          return copy
+        })
         .slice(0, HISTORY_LIMIT)
     }
 
@@ -1452,7 +1602,7 @@ window.__ModuleLoader__.load({
 .dsh-team-pre{margin:0;padding:12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);font-family:inherit;font-size:12.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-border-l3) transparent;color:var(--dsw-alias-label-primary)}
 .dsh-team-mark{background:color-mix(in srgb, var(--dsw-alias-brand-primary) 20%, transparent);border-radius:4px;padding:0 2px;color:var(--dsw-alias-label-primary);font-weight:600}
 .dsh-team-pending{background:transparent;border-bottom:1px dashed var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-secondary);padding:0 1px}
-.dsh-team-notice{font-size:12.5px;line-height:18px;color:var(--dsw-alias-label-secondary);text-align:justify;hyphens:auto;text-justify:inter-word;overflow-wrap:anywhere}
+.dsh-team-notice{position:sticky;top:0;z-index:5;box-sizing:border-box;padding:8px 12px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-base);font-size:12.5px;line-height:18px;color:var(--dsw-alias-label-secondary);text-align:justify;hyphens:auto;text-justify:inter-word;overflow-wrap:anywhere;box-shadow:0 10px 24px -18px color-mix(in srgb, var(--dsw-alias-label-primary) 45%, transparent)}
 .dsh-team-notice.is-error{color:var(--dsw-alias-label-primary);border-left:3px solid var(--dsw-alias-state-error-primary);padding-left:8px}
 
 /* Чек-лист */
@@ -1487,9 +1637,40 @@ window.__ModuleLoader__.load({
 .dsh-team-catalog::-webkit-scrollbar,.dsh-team-user-list::-webkit-scrollbar,.dsh-team-board-list::-webkit-scrollbar,.dsh-team-pre::-webkit-scrollbar,.dsh-team-page::-webkit-scrollbar{width:6px;height:6px}
 .dsh-team-catalog::-webkit-scrollbar-thumb,.dsh-team-user-list::-webkit-scrollbar-thumb,.dsh-team-board-list::-webkit-scrollbar-thumb,.dsh-team-pre::-webkit-scrollbar-thumb,.dsh-team-page::-webkit-scrollbar-thumb{background:var(--dsw-alias-border-l3);border-radius:999px}
 .dsh-team-catalog::-webkit-scrollbar-track,.dsh-team-user-list::-webkit-scrollbar-track,.dsh-team-board-list::-webkit-scrollbar-track,.dsh-team-pre::-webkit-scrollbar-track,.dsh-team-page::-webkit-scrollbar-track{background:transparent}
+/* Вкладки и новый поток сборки */
+.dsh-team-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;border-bottom:1px solid var(--dsw-alias-border-l1);padding-bottom:10px}
+.dsh-team-tab{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 14px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12.5px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .12s ease,border-color .12s ease,color .12s ease}
+.dsh-team-tab:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}
+.dsh-team-tab.is-active{border-color:color-mix(in srgb, var(--dsw-alias-brand-primary) 48%, transparent);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);color:var(--dsw-alias-brand-primary)}
+.dsh-team-tab:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsh-team-panel{display:flex;flex-direction:column;gap:16px;min-width:0;min-height:0}
+.dsh-team-templates{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 224px), 1fr));gap:10px;min-width:0}
+.dsh-team-template{box-sizing:border-box;display:flex;flex-direction:column;gap:6px;min-width:0;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer;transition:border-color .12s ease,background-color .12s ease}
+.dsh-team-template:hover{border-color:var(--dsw-alias-border-l3);background:var(--dsw-alias-interactive-bg-hover)}
+.dsh-team-template:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:-1px}
+.dsh-team-template.is-active{border-color:color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent)}
+.dsh-team-template-head{display:flex;align-items:center;gap:8px;min-width:0}
+.dsh-team-template-icon{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;font-size:14px;line-height:1;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 13%, transparent);border:1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, transparent)}
+.dsh-team-template-title{margin:0;min-width:0;font-size:12.5px;font-weight:600;line-height:17px;overflow-wrap:break-word;hyphens:auto}
+.dsh-team-template-desc{margin:0;font-size:11.5px;line-height:15px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;text-align:justify;hyphens:auto;text-justify:inter-word}
+.dsh-team-template-meta{font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsh-team-chosen{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 32%, transparent);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent);font-size:12px;line-height:17px}
+.dsh-team-chosen-text{flex:1 1 auto;min-width:0;font-weight:600}
+.dsh-team-role-summary{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.dsh-team-role-chip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);font-size:11.5px;font-weight:600;line-height:1;white-space:nowrap}
+.dsh-team-value-missing{font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary)}
+.dsh-team-row-end{justify-content:flex-end}
+.dsh-team-details{min-width:0;padding:0}
+.dsh-team-details-summary{cursor:pointer;font-size:12.5px;font-weight:600;line-height:20px;color:var(--dsw-alias-label-primary)}
+.dsh-team-details-summary:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsh-team-details[open] .dsh-team-details-summary{margin-bottom:8px}
+.dsh-team-sent{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border-radius:10px;border:1px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 45%, transparent);background:color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent);font-size:12px;line-height:17px}
+.dsh-team-sent-text{flex:1 1 180px;min-width:0;font-weight:600}
+.dsh-team-board-session{margin:0;font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh-team-value-hint{font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
 @media (max-width:900px){.dsh-team-layout{grid-template-columns:minmax(0, 1fr)}.dsh-team-side{flex-direction:row;flex-wrap:wrap;align-items:stretch}.dsh-team-side>*{flex:1 1 300px}}
-@media (max-width:640px){.dsh-team-page{padding:18px 16px !important;padding-bottom:24px !important}.dsh-team-head-actions{margin-left:0;width:100%;justify-content:flex-start}.dsh-team-btn{max-width:100%}.dsh-team-side{flex-direction:column;flex-wrap:nowrap}.dsh-team-side>*{flex:1 1 auto}.dsh-team-values{grid-template-columns:minmax(0, 1fr)}.dsh-team-board{grid-template-columns:minmax(0, 1fr)}.dsh-team-card{padding:14px}}
-@media (max-width:480px){.dsh-team-page{padding:14px 12px !important;padding-bottom:20px !important}.dsh-team-head{gap:10px}.dsh-team-head-icon{width:44px;height:44px;border-radius:12px;font-size:20px}.dsh-team-head-title{font-size:18px;line-height:24px}.dsh-team-head-actions{gap:8px}.dsh-team-btn{width:100%;max-width:100%}.dsh-team-card .dsh-team-row .dsh-team-btn{flex:1 1 100%}.dsh-team-icon-btn{width:32px}.dsh-team-roles{grid-template-columns:minmax(0, 1fr)}.dsh-team-checklist{grid-template-columns:minmax(0, 1fr)}.dsh-team-value-date{width:100%}.dsh-team-value-date-text{width:100%;justify-content:center}.dsh-team-catalog{max-height:300px}}
+@media (max-width:640px){.dsh-team-page{padding:18px 16px !important;padding-bottom:24px !important}.dsh-team-head-actions{margin-left:0;width:100%;justify-content:flex-start}.dsh-team-btn{max-width:100%}.dsh-team-side{flex-direction:column;flex-wrap:nowrap}.dsh-team-side>*{flex:1 1 auto}.dsh-team-values{grid-template-columns:minmax(0, 1fr)}.dsh-team-board{grid-template-columns:minmax(0, 1fr)}.dsh-team-card{padding:14px}.dsh-team-templates{grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr))}}
+@media (max-width:480px){.dsh-team-page{padding:14px 12px !important;padding-bottom:20px !important}.dsh-team-head{gap:10px}.dsh-team-head-icon{width:44px;height:44px;border-radius:12px;font-size:20px}.dsh-team-head-title{font-size:18px;line-height:24px}.dsh-team-head-actions{gap:8px}.dsh-team-btn{width:100%;max-width:100%}.dsh-team-card .dsh-team-row .dsh-team-btn{flex:1 1 100%}.dsh-team-icon-btn{width:32px}.dsh-team-roles{grid-template-columns:minmax(0, 1fr)}.dsh-team-checklist{grid-template-columns:minmax(0, 1fr)}.dsh-team-value-date{width:100%}.dsh-team-value-date-text{width:100%;justify-content:center}.dsh-team-catalog{max-height:300px}.dsh-team-tab{flex:1 1 100%;justify-content:flex-start}.dsh-team-templates{grid-template-columns:minmax(0, 1fr)}}
 `
 
     /* --- Компоненты страницы --------------------------------------------- */
@@ -1527,6 +1708,33 @@ window.__ModuleLoader__.load({
         }
         return part.text
       })
+    }
+
+    /** Карточка готового шаблона: нажатие выбирает шаблон и заполняет задание. */
+    function TemplateCard({ item, t, active, onPick }) {
+      return h(
+        'button',
+        {
+          type: 'button',
+          className: active ? 'dsh-team-template is-active' : 'dsh-team-template',
+          'data-template': item.id,
+          'aria-pressed': active,
+          title: t('titleTemplate'),
+          onClick: () => onPick(item),
+        },
+        h(
+          'span',
+          { className: 'dsh-team-template-head' },
+          h('span', { className: 'dsh-team-template-icon', 'aria-hidden': 'true' }, item.icon),
+          h('span', { className: 'dsh-team-template-title' }, t(item.titleKey)),
+        ),
+        h('span', { className: 'dsh-team-template-desc' }, t(item.descKey)),
+        h(
+          'span',
+          { className: 'dsh-team-template-meta' },
+          `${categoryLabelOf(item.category, t)} · ${templateRoleCount(item)} ${t('rolesShort')}`,
+        ),
+      )
     }
 
     /** Карточка роли: чекбокс, этап, что делает и что вернёт. */
@@ -1624,7 +1832,7 @@ window.__ModuleLoader__.load({
     }
 
     /** Колонка доски истории: статус, счётчик и записи. */
-    function HistoryColumn({ group, t, onRepeat, onAdvance }) {
+    function HistoryColumn({ group, t, onRepeat, onAdvance, onOpen }) {
       return h(
         'div',
         { className: 'dsh-team-board-col', 'data-status': group.status.id },
@@ -1639,8 +1847,10 @@ window.__ModuleLoader__.load({
           : h(
               'ul',
               { className: 'dsh-team-board-list' },
-              ...group.entries.map((entry, index) =>
-                h(
+              ...group.entries.map((entry, index) => {
+                const brief = String(entry.task ?? '').trim().replace(/\s+/g, ' ');
+                const taskBrief = brief.length > 80 ? `${brief.slice(0, 79)}…` : brief;
+                return h(
                   'li',
                   { key: `${entry.at}-${index}`, className: 'dsh-team-board-row' },
                   h(
@@ -1650,14 +1860,27 @@ window.__ModuleLoader__.load({
                     h(
                       'span',
                       { className: 'dsh-team-board-actions' },
+                      typeof entry.sessionId === 'string' && entry.sessionId !== ''
+                        ? h(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'dsh-team-icon-btn',
+                              title: t('titleOpenSession'),
+                              'aria-label': `${t('openSession')}: ${taskBrief}`,
+                              onClick: () => onOpen(entry),
+                            },
+                            '↗',
+                          )
+                        : null,
                       entry.status === group.status.id && group.status.next !== null
                         ? h(
                             'button',
                             {
                               type: 'button',
                               className: 'dsh-team-icon-btn',
-                              title: t(group.status.advanceKey),
-                              'aria-label': t(group.status.advanceKey),
+                              title: `${t(group.status.advanceKey)}: ${taskBrief}`,
+                              'aria-label': `${t(group.status.advanceKey)}: ${taskBrief}`,
                               onClick: () => onAdvance(entry),
                             },
                             group.status.next === 'done' ? '✓' : '→',
@@ -1668,17 +1891,24 @@ window.__ModuleLoader__.load({
                         {
                           type: 'button',
                           className: 'dsh-team-icon-btn',
-                          title: t('historyRepeatTitle'),
-                          'aria-label': t('repeat'),
+                          title: `${t('historyRepeatTitle')}: ${taskBrief}`,
+                          'aria-label': `${t('repeat')}: ${taskBrief}`,
                           onClick: () => onRepeat(entry),
                         },
                         '↻',
                       ),
                     ),
                   ),
+                  typeof entry.sessionTitle === 'string' && entry.sessionTitle !== ''
+                    ? h(
+                        'p',
+                        { className: 'dsh-team-board-session', title: entry.sessionTitle },
+                        formatText(t('entrySession'), { title: entry.sessionTitle }),
+                      )
+                    : null,
                   h('p', { className: 'dsh-team-board-text', title: entry.task }, entry.task),
-                ),
-              ),
+                );
+              }),
             ),
       )
     }
@@ -1728,6 +1958,23 @@ window.__ModuleLoader__.load({
         typeof initial.pendingDeleteId === 'string' ? initial.pendingDeleteId : '',
       )
       const [pendingClear, setPendingClear] = React.useState(initial.pendingClear === true)
+      // Состояния вкладок и отправки в сессию — после прежних, их индексы
+      // сохраняются для тестов и стенда.
+      const [tab, setTab] = React.useState(TAB_IDS.includes(initial.tab) ? initial.tab : 'build')
+      const [templateId, setTemplateId] = React.useState(typeof initial.templateId === 'string' ? initial.templateId : '')
+      const [targetSessionId, setTargetSessionId] = React.useState(
+        typeof initial.targetSessionId === 'string' ? initial.targetSessionId : '',
+      )
+      const [sending, setSending] = React.useState(false)
+      const [sentTo, setSentTo] = React.useState(() => (
+        initial.sentTo !== null && typeof initial.sentTo === 'object' && typeof initial.sentTo.id === 'string'
+          ? { id: initial.sentTo.id, title: typeof initial.sentTo.title === 'string' ? initial.sentTo.title : '' }
+          : null
+      ))
+
+      // Стандартный хук слота DSH со списком сессий. В стенде и без хоста
+      // сессий его нет — страница остаётся рабочей в режиме «скопировать».
+      const sessionList = typeof props?.useSessions === 'function' ? props.useSessions((state) => state) : null
 
       const hasTask = task.trim() !== ''
       const prepared = hasTask ? buildRequest({ task, roles, parallel, checklist, values }) : ''
@@ -1737,10 +1984,44 @@ window.__ModuleLoader__.load({
       const progress = checklistProgress(checklist)
       const visibleTemplates = filterTemplates(TASK_TEMPLATES, search, category, t)
       const groups = historyGroups(history)
+      const activeTab = TAB_IDS.includes(tab) ? tab : 'build'
+      const placeholdersUsed = usedPlaceholders(task)
+      const visibleFields = VARIABLE_FIELDS.filter((field) => placeholdersUsed.has(field.id))
+      const showDateValue = placeholdersUsed.has('date')
+      const activeTemplate = templateId === '' ? null : (TASK_TEMPLATES.find((item) => item.id === templateId) ?? null)
+
+      // Сессии для выпадающего списка: только обычные (без субагентов),
+      // свежие сверху. Одинаковые названия различаем папкой проекта.
+      const sessionRows = []
+      if (sessionList !== null && sessionList !== undefined && Array.isArray(sessionList.ids) && sessionList.byId) {
+        for (const id of sessionList.ids) {
+          const row = sessionList.byId[id]
+          if (row === undefined || row === null || row.origin === 'subagent') continue
+          sessionRows.push(row)
+        }
+        sessionRows.sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))
+      }
+      const sessionTitleCounts = new Map()
+      for (const row of sessionRows) {
+        const base = String(row.displayTitle ?? row.title ?? '').trim() || t('sessionUntitled')
+        sessionTitleCounts.set(base, (sessionTitleCounts.get(base) ?? 0) + 1)
+      }
+      const sessionLabel = (row) => {
+        const base = String(row.displayTitle ?? row.title ?? '').trim() || t('sessionUntitled')
+        const cwdName = String(row.cwd ?? '').split(/[\\/]/).filter((part) => part !== '').pop() ?? ''
+        return sessionTitleCounts.get(base) > 1 && cwdName !== '' ? `${base} — ${cwdName}` : base
+      }
 
       const notify = (text, kind = 'ok') => {
         setNotice(text)
         setNoticeKind(kind)
+      }
+
+      const switchTab = (id) => {
+        if (!TAB_IDS.includes(id)) return
+        setTab(id)
+        setNotice('')
+        setNoticeKind('ok')
       }
 
       const setValue = (id, value) => setValues((current) => ({ ...current, [id]: value }))
@@ -1748,11 +2029,12 @@ window.__ModuleLoader__.load({
       const toggleRole = (id) =>
         setRoles((current) => (current[id] === true ? { ...current, [id]: false } : { ...current, [id]: true }))
 
-      /** Взять шаблон: в задачу кладётся исходный текст с {переменными}. */
+      /** Взять готовый шаблон: в задачу кладётся исходный текст с {переменными}. */
       const applyTemplate = (item) => {
         setTask(String(item.prompt ?? ''))
         setRoles(normalizeRoles(item.roles))
         setParallel(item.parallel !== false)
+        setTemplateId(item.id)
         setPendingClear(false)
         notify(t('templateApplied'))
       }
@@ -1761,7 +2043,11 @@ window.__ModuleLoader__.load({
         setTask(entry.task)
         setRoles(normalizeRoles(entry.roles))
         setParallel(entry.parallel)
+        setTemplateId('')
         setPendingClear(false)
+        setTargetSessionId('')
+        setSentTo(null)
+        switchTab('build')
         notify(t('templateApplied'))
       }
 
@@ -1781,14 +2067,6 @@ window.__ModuleLoader__.load({
         notify(t('copied'))
       }
 
-      const build = () => {
-        if (!hasTask) {
-          notify(t('needTask'), 'error')
-          return
-        }
-        notify(t('built'))
-      }
-
       const clear = () => {
         if (hasTask && !pendingClear) {
           setPendingClear(true)
@@ -1797,6 +2075,7 @@ window.__ModuleLoader__.load({
         }
         setPendingClear(false)
         setTask('')
+        setTemplateId('')
         setNotice('')
         setNoticeKind('ok')
       }
@@ -1875,11 +2154,88 @@ window.__ModuleLoader__.load({
         notify(copied ? t('exportFailed') : t('exportFailedNotCopied'), copied ? 'ok' : 'error')
       }
 
+      /** Открыть сессию в DSH (если клиентский сервис навигации доступен). */
+      const openSession = (id) => {
+        if (typeof id !== 'string' || id === '') return false
+        const workspace = teamService('uiWorkspace')
+        if (workspace === undefined || workspace === null || typeof workspace.openSession !== 'function') {
+          notify(t('openUnavailable'), 'error')
+          return false
+        }
+        try {
+          workspace.openSession(id)
+          return true
+        } catch (error) {
+          notify(`${t('openUnavailable')} ${String(error?.message ?? error).trim()}`.trim(), 'error')
+          return false
+        }
+      }
+
+      /**
+       * Отправить готовое задание сообщением в выбранную сессию. Помощников
+       * запускает агент этой сессии; плагин только доставляет сообщение.
+       */
+      const sendToSession = async () => {
+        if (sending) return
+        if (!hasTask) {
+          notify(t('needTask'), 'error')
+          return
+        }
+        if (targetSessionId === '') {
+          notify(t('needSession'), 'error')
+          return
+        }
+        const sessionService = teamService('sessions')
+        if (sessionService === undefined || sessionService === null || typeof sessionService.using !== 'function') {
+          notify(t('sendUnavailable'), 'error')
+          return
+        }
+        const target = sessionRows.find((row) => row.id === targetSessionId)
+        const title = target ? (String(target.displayTitle ?? target.title ?? '').trim() || t('sessionUntitled')) : targetSessionId
+        setSending(true)
+        try {
+          const text = prepared
+          await sessionService.using(targetSessionId, { source: 'dshTeam' }, async (reference) => {
+            const session = reference?.binding?.session
+            if (session === undefined || session === null || typeof session.prompt !== 'function') {
+              throw new Error('session is unavailable')
+            }
+            const result = await session.prompt([{ type: 'text', text }], 'queue')
+            if (result === null || result === undefined) throw new Error('empty response')
+            if (result.ok !== true) {
+              const message = result.error?.message ?? result.error?.code ?? ''
+              throw new Error(String(message))
+            }
+            return result
+          })
+          const next = addHistoryEntry(history, buildHistoryEntry({
+            task,
+            roles,
+            parallel,
+            status: 'work',
+            sessionId: targetSessionId,
+            sessionTitle: title,
+          }))
+          setHistory(next)
+          writeHistory(next)
+          setSentTo({ id: targetSessionId, title })
+          setPendingClear(false)
+          notify(t('sent'))
+        } catch (error) {
+          const reason = String(error?.message ?? error).trim()
+          notify(reason === '' ? t('sendFailed') : `${t('sendFailed')} ${reason}`, 'error')
+        } finally {
+          setSending(false)
+        }
+      }
+
       const repeatEntry = (entry) => {
         setTask(entry.task)
         setRoles(normalizeRoles(entry.roles))
         setParallel(entry.parallel)
+        setTemplateId('')
         setPendingClear(false)
+        switchTab('build')
         notify('')
       }
 
@@ -1920,7 +2276,496 @@ window.__ModuleLoader__.load({
         ...CATEGORIES.map((item) => ({ id: item.id, label: t(item.labelKey) })),
       ]
 
-      const roleCountLabel = (item) => `${templateRoleCount(item)} ${t('rolesShort')}`
+      const backButton = (key) => h(
+        'div',
+        { className: 'dsh-team-row', key },
+        h(
+          'button',
+          { type: 'button', className: 'dsh-team-btn is-primary', title: t('titleBackToBuild'), onClick: () => switchTab('build') },
+          t('backToBuild'),
+        ),
+      )
+
+      const buildNodes = [
+        h(
+          Card,
+          {
+            key: 'templates',
+            title: t('stepTemplate'),
+            count: `${visibleTemplates.length}/${TASK_TEMPLATES.length}`,
+            titleAttr: t('titleTemplate'),
+          },
+          h('p', { className: 'dsh-team-hint is-plain' }, t('stepTemplateHint')),
+          h('input', {
+            className: 'dsh-team-search',
+            type: 'search',
+            value: search,
+            placeholder: t('searchPlaceholder'),
+            title: t('titleSearch'),
+            'aria-label': t('searchLabel'),
+            onChange: (event) => setSearch(event.target.value),
+          }),
+          h(
+            'div',
+            { className: 'dsh-team-categories', role: 'group', 'aria-label': t('catalogLabel') },
+            ...categories.map((item) =>
+              h(
+                'button',
+                {
+                  key: item.id,
+                  type: 'button',
+                  className: category === item.id ? 'dsh-team-category is-active' : 'dsh-team-category',
+                  title: t('titleCategory'),
+                  'aria-pressed': category === item.id,
+                  'data-category': item.id,
+                  onClick: () => setCategory(item.id),
+                },
+                item.label,
+              ),
+            ),
+          ),
+          visibleTemplates.length === 0
+            ? h(
+                'div',
+                { className: 'dsh-team-empty' },
+                h('span', { className: 'dsh-team-empty-icon', 'aria-hidden': 'true' }, '🔍'),
+                h('p', { className: 'dsh-team-empty-text' }, t('searchEmpty')),
+              )
+            : h(
+                'div',
+                { className: 'dsh-team-templates' },
+                ...visibleTemplates.map((item) =>
+                  h(TemplateCard, {
+                    key: item.id,
+                    item,
+                    t,
+                    active: templateId === item.id,
+                    onPick: applyTemplate,
+                  }),
+                ),
+              ),
+        ),
+        h(
+          Card,
+          { key: 'task', title: t('stepTask') },
+          activeTemplate === null
+            ? null
+            : h(
+                'div',
+                { className: 'dsh-team-chosen' },
+                h('span', { className: 'dsh-team-chosen-text' }, formatText(t('templateChosen'), { name: t(activeTemplate.titleKey) })),
+                h(
+                  'button',
+                  { type: 'button', className: 'dsh-team-btn is-small', title: t('titleDropTemplate'), onClick: () => setTemplateId('') },
+                  t('dropTemplate'),
+                ),
+              ),
+          h('p', { className: 'dsh-team-hint is-plain' }, t('taskHint')),
+          h('textarea', {
+            className: 'dsh-team-area',
+            placeholder: t('taskPlaceholder'),
+            title: t('taskHint'),
+            'aria-label': t('taskLabel'),
+            value: task,
+            onChange: (event) => {
+              setTask(event.target.value)
+              setPendingClear(false)
+            },
+          }),
+          h(
+            'div',
+            { className: 'dsh-team-row dsh-team-row-end' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-team-btn is-small is-danger',
+                title: pendingClear && hasTask ? t('titleConfirmClear') : t('titleClear'),
+                onClick: clear,
+              },
+              pendingClear && hasTask ? t('confirmClear') : t('clear'),
+            ),
+          ),
+        ),
+        h(
+          Card,
+          { key: 'values', title: t('stepValues') },
+          visibleFields.length === 0 && !showDateValue
+            ? h('p', { className: 'dsh-team-hint is-plain' }, t('variablesNone'))
+            : [
+                h(
+                  'div',
+                  { className: 'dsh-team-values', key: 'values' },
+                  ...visibleFields.map((field) =>
+                    h(
+                      'label',
+                      { key: field.id, className: 'dsh-team-value' },
+                      h('span', { className: 'dsh-team-value-label' }, t(field.labelKey)),
+                      h('input', {
+                        className: 'dsh-team-input',
+                        type: 'text',
+                        value: values[field.id] ?? '',
+                        placeholder: t(field.placeholderKey),
+                        'aria-label': t(field.labelKey),
+                        'data-variable': field.id,
+                        onChange: (event) => setValue(field.id, event.target.value),
+                      }),
+                      String(values[field.id] ?? '').trim() === ''
+                        ? h('span', { className: 'dsh-team-value-missing' }, formatText(t('valueMissing'), { placeholder: `{${field.id}}` }))
+                        : null,
+                    ),
+                  ),
+                  showDateValue
+                    ? h(
+                        'span',
+                        { className: 'dsh-team-value-date', title: t('dateLabel') },
+                        h('span', { className: 'dsh-team-value-label' }, t('dateLabel')),
+                        h('span', { className: 'dsh-team-value-date-text', 'data-variable': 'date' }, values.date),
+                      )
+                    : null,
+                ),
+                h('p', { className: 'dsh-team-hint is-plain', key: 'values-hint' }, t('variablesHint')),
+              ],
+        ),
+        h(
+          Card,
+          { key: 'team', title: t('stepTeam'), count: `${chosen.length}/${ROLES.length}`, titleAttr: t('rolesHint') },
+          h('p', { className: 'dsh-team-hint is-plain' }, t('rolesSummaryHint')),
+          chosen.length === 0
+            ? h('p', { className: 'dsh-team-hint is-plain' }, t('rolesEmpty'))
+            : h(
+                'div',
+                { className: 'dsh-team-role-summary' },
+                ...chosen.map((role) =>
+                  h('span', { key: role.id, className: 'dsh-team-role-chip' }, `${role.icon} ${t(role.labelKey)}`),
+                ),
+              ),
+          plan.length === 0
+            ? null
+            : h('p', { className: 'dsh-team-hint is-plain' }, `${t('planLabel')}: ${plan.map((group) => t(group.stage.labelKey)).join(' → ')}`),
+          h(
+            'div',
+            { className: 'dsh-team-row' },
+            h(
+              'button',
+              { type: 'button', className: 'dsh-team-btn is-small', title: t('titleEditRoles'), onClick: () => switchTab('roles') },
+              t('editRoles'),
+            ),
+          ),
+        ),
+        h(
+          Card,
+          { key: 'send', title: t('stepSend') },
+          h('p', { className: 'dsh-team-hint is-plain' }, t('sendHint')),
+          sessionList === null || sessionList === undefined
+            ? [
+                h('p', { className: 'dsh-team-hint is-plain', key: 'hook-unavailable' }, t('sendHookUnavailable')),
+                h(
+                  'div',
+                  { className: 'dsh-team-row', key: 'actions' },
+                  h('button', { type: 'button', className: 'dsh-team-btn', title: t('titleCopy'), onClick: () => void copy() }, t('copy')),
+                  h('button', { type: 'button', className: 'dsh-team-btn', title: t('titleExport'), onClick: () => void exportMarkdown() }, t('export')),
+                ),
+              ]
+            : [
+                h(
+                  'label',
+                  { className: 'dsh-team-value', key: 'session' },
+                  h('span', { className: 'dsh-team-value-label' }, t('sendToLabel')),
+                  h(
+                    'select',
+                    {
+                      className: 'dsh-team-select',
+                      'data-session-select': true,
+                      value: targetSessionId,
+                      'aria-label': t('sendToLabel'),
+                      title: t('sendToLabel'),
+                      onChange: (event) => {
+                        setTargetSessionId(event.target.value)
+                        setSentTo(null)
+                      },
+                    },
+                    h('option', { value: '' }, t('sendPlaceholder')),
+                    ...sessionRows.map((row) => h('option', { key: row.id, value: row.id }, sessionLabel(row))),
+                  ),
+                ),
+                sessionRows.length === 0
+                  ? h('p', { className: 'dsh-team-hint is-plain', key: 'no-sessions' }, t('noSessions'))
+                  : null,
+                h(
+                  'div',
+                  { className: 'dsh-team-row', key: 'actions' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsh-team-btn is-primary',
+                      title: t('titleSend'),
+                      disabled: sending === true,
+                      onClick: () => void sendToSession(),
+                    },
+                    sending ? t('sending') : t('send'),
+                  ),
+                  h('button', { type: 'button', className: 'dsh-team-btn', title: t('titleCopy'), onClick: () => void copy() }, t('copy')),
+                  h('button', { type: 'button', className: 'dsh-team-btn', title: t('titleExport'), onClick: () => void exportMarkdown() }, t('export')),
+                ),
+                sentTo === null
+                  ? null
+                  : h(
+                      'div',
+                      { className: 'dsh-team-sent', key: 'sent', 'data-sent-session': sentTo.id },
+                      h('span', { className: 'dsh-team-sent-text' }, formatText(t('sentToBlock'), { title: sentTo.title })),
+                      h(
+                        'button',
+                        { type: 'button', className: 'dsh-team-btn is-small', title: t('titleOpenSession'), onClick: () => openSession(sentTo.id) },
+                        t('openSession'),
+                      ),
+                    ),
+              ],
+        ),
+        h(
+          Card,
+          { key: 'preview', title: t('previewLabel'), titleAttr: t('previewNote') },
+          hasTask && previewLines !== null
+            ? h(
+                'details',
+                { className: 'dsh-team-details' },
+                h('summary', { className: 'dsh-team-details-summary' }, t('previewToggle')),
+                h('p', { className: 'dsh-team-hint is-plain' }, t('previewNote')),
+                h(
+                  'pre',
+                  { className: 'dsh-team-pre' },
+                  ...previewLines.flatMap((parts, index) => [...renderParts(parts, t, `line-${index}`), '\n']),
+                ),
+              )
+            : h('p', { className: 'dsh-team-hint is-plain' }, t('previewEmpty')),
+        ),
+      ]
+
+      const rolesNodes = [
+        h(
+          Card,
+          { key: 'roles', title: t('rolesLabel'), count: `${chosen.length}/${ROLES.length}`, titleAttr: t('rolesHint') },
+          h('p', { className: 'dsh-team-hint is-plain' }, t('rolesTabHint')),
+          h(
+            'div',
+            { className: 'dsh-team-roles' },
+            ...ROLES.map((role) =>
+              h(RoleOption, { key: role.id, role, t, checked: roles[role.id] === true, onToggle: toggleRole }),
+            ),
+          ),
+        ),
+        h(
+          Card,
+          { key: 'plan', title: t('planLabel'), titleAttr: t('titleDependencies') },
+          plan.length === 0
+            ? h('p', { className: 'dsh-team-hint is-plain' }, t('planEmpty'))
+            : h(
+                'div',
+                { className: 'dsh-team-plan' },
+                ...plan.map((group, index) =>
+                  h(
+                    'div',
+                    { key: group.stage.id, className: 'dsh-team-plan-step', 'data-stage': group.stage.id },
+                    h('span', { className: 'dsh-team-plan-num' }, String(index + 1)),
+                    h(
+                      'div',
+                      { className: 'dsh-team-plan-body' },
+                      h('span', { className: 'dsh-team-plan-stage' }, t(group.stage.labelKey)),
+                      h(
+                        'span',
+                        { className: 'dsh-team-plan-roles' },
+                        ...group.roles.map((role) =>
+                          h('span', { key: role.id, className: 'dsh-team-plan-chip' }, t(role.labelKey)),
+                        ),
+                        group.roles.length > 1
+                          ? h(
+                              'span',
+                              { className: 'dsh-team-plan-mode' },
+                              parallel ? t('planParallel') : t('planSequential'),
+                            )
+                          : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          h(
+            'label',
+            { className: 'dsh-team-check', title: t('titleParallel') },
+            h('input', {
+              type: 'checkbox',
+              checked: parallel,
+              onChange: (event) => setParallel(event.target.checked),
+            }),
+            h('span', { className: 'dsh-team-check-text' }, t('parallelLabel')),
+          ),
+          h('p', { className: 'dsh-team-hint is-plain' }, t('parallelHint')),
+          h('p', { className: 'dsh-team-hint' }, t('planHint')),
+        ),
+        h(
+          Card,
+          { key: 'checklist', title: t('checklistLabel'), count: `${progress.checked}/${progress.total}`, titleAttr: t('titleChecklist') },
+          h(
+            'div',
+            { className: 'dsh-team-row' },
+            h('span', { className: 'dsh-team-progress', title: t('titleChecklist') }, `${t('checklistProgress')}: ${progress.checked}/${progress.total}`),
+            h(
+              'button',
+              { type: 'button', className: 'dsh-team-btn is-small', title: t('checklistReset'), onClick: resetChecklist },
+              t('checklistReset'),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'dsh-team-checklist' },
+            ...CHECKLIST.map((item) =>
+              h(
+                'label',
+                { key: item.id, className: 'dsh-team-check', title: t('titleChecklist'), 'data-check': item.id },
+                h('input', {
+                  type: 'checkbox',
+                  checked: checklist[item.id] === true,
+                  onChange: () => toggleCheck(item.id),
+                }),
+                h('span', { className: 'dsh-team-check-text' }, t(item.labelKey)),
+              ),
+            ),
+          ),
+          h('p', { className: 'dsh-team-hint is-plain' }, t('checklistHint')),
+        ),
+        h(
+          'div',
+          { className: 'dsh-team-row', key: 'back' },
+          h(
+            'button',
+            { type: 'button', className: 'dsh-team-btn is-primary', title: t('titleBackToBuild'), onClick: () => switchTab('build') },
+            t('backToBuild'),
+          ),
+        ),
+      ]
+
+      const templateNodes = [
+        h(
+          Card,
+          { key: 'save', title: t('saveCurrentLabel'), titleAttr: t('titleSaveTemplate') },
+          h('p', { className: 'dsh-team-hint is-plain' }, t('saveTemplateHint')),
+          hasTask ? null : h('p', { className: 'dsh-team-hint is-plain' }, t('saveNeedsTask')),
+          h(
+            'label',
+            { className: 'dsh-team-value', title: t('titleName') },
+            h('span', { className: 'dsh-team-value-label' }, t('nameLabel')),
+            h('input', {
+              className: 'dsh-team-input',
+              type: 'text',
+              value: templateName,
+              placeholder: t('namePlaceholder'),
+              title: t('titleName'),
+              'aria-label': t('nameLabel'),
+              onChange: (event) => setTemplateName(event.target.value),
+            }),
+          ),
+          h(
+            'div',
+            { className: 'dsh-team-row' },
+            h(
+              'button',
+              { type: 'button', className: 'dsh-team-btn is-primary', title: t('titleSaveTemplate'), onClick: saveTemplate },
+              t('saveTemplate'),
+            ),
+            h(
+              'button',
+              { type: 'button', className: 'dsh-team-btn', title: t('titleBackToBuild'), onClick: () => switchTab('build') },
+              t('backToBuild'),
+            ),
+          ),
+        ),
+        h(
+          Card,
+          { key: 'my', title: t('myTemplatesLabel'), count: userTemplates.length, titleAttr: t('templatesTabHint') },
+          h('p', { className: 'dsh-team-hint is-plain' }, t('myTemplatesIntro')),
+          h(
+            'div',
+            { className: 'dsh-team-row' },
+            h(
+              'button',
+              { type: 'button', className: 'dsh-team-btn is-small', title: t('titleExportTemplates'), onClick: () => void exportUserTemplates() },
+              t('exportTemplates'),
+            ),
+            h(
+              'label',
+              { className: 'dsh-team-btn is-small dsh-team-import', title: t('titleImportTemplates') },
+              t('importTemplates'),
+              h('input', {
+                className: 'dsh-team-file',
+                type: 'file',
+                accept: '.json,application/json',
+                'aria-label': t('importTemplates'),
+                onChange: (event) => void importUserTemplates(event),
+              }),
+            ),
+            h(
+              'button',
+              { type: 'button', className: 'dsh-team-btn is-small', title: t('titleRefresh'), onClick: refresh },
+              t('refresh'),
+            ),
+          ),
+          userTemplates.length === 0
+            ? h('p', { className: 'dsh-team-hint is-plain' }, t('myTemplatesEmpty'))
+            : h(
+                'div',
+                { className: 'dsh-team-user-list' },
+                ...userTemplates.map((entry) =>
+                  h(UserTemplateRow, {
+                    key: entry.id,
+                    entry,
+                    t,
+                    onApply: applyUserTemplate,
+                    pendingDelete: pendingDeleteId === entry.id,
+                    onDelete: (item) => {
+                      setPendingDeleteId(item.id)
+                      notify(t('titleConfirmDeleteUserTemplate'))
+                    },
+                    onConfirmDelete: deleteUserTemplate,
+                    onCancelDelete: () => {
+                      setPendingDeleteId('')
+                      notify('')
+                    },
+                  }),
+                ),
+              ),
+        ),
+      ]
+
+      const historyNodes = [
+        h(
+          Card,
+          { key: 'history', title: t('historyLabel'), count: history.length, titleAttr: t('titleHistory') },
+          h('p', { className: 'dsh-team-hint is-plain' }, t('historyTabHint')),
+          history.length === 0
+            ? h(
+                'div',
+                { className: 'dsh-team-history-empty' },
+                h('span', { className: 'dsh-team-history-empty-icon', 'aria-hidden': 'true' }, '🕘'),
+                h('p', { className: 'dsh-team-history-empty-text' }, t('historyEmpty')),
+              )
+            : h(
+                'div',
+                { className: 'dsh-team-board' },
+                ...groups.map((group) =>
+                  h(HistoryColumn, {
+                    key: group.status.id,
+                    group,
+                    t,
+                    onRepeat: repeatEntry,
+                    onAdvance: advanceEntry,
+                    onOpen: (entry) => openSession(entry.sessionId),
+                  }),
+                ),
+              ),
+        ),
+        backButton('history-back'),
+      ]
 
       return h(
         'div',
@@ -1955,420 +2800,59 @@ window.__ModuleLoader__.load({
             h('h1', { className: 'dsh-team-head-title' }, t('heading')),
             h('p', { className: 'dsh-team-head-sub' }, t('hint')),
           ),
-          h(
-            'div',
-            { className: 'dsh-team-head-actions' },
-            h(
-              'span',
-              {
-                className: 'dsh-team-chip',
-                role: 'status',
-                title: parallel ? t('titleChipParallel') : t('titleChipSequential'),
-              },
-              h('span', { className: 'dsh-team-chip-dot' }),
-              parallel ? t('chipParallel') : t('chipSequential'),
-            ),
-            h(
-              'button',
-              { type: 'button', className: 'dsh-team-btn is-small', title: t('titleRefresh'), onClick: refresh },
-              t('refresh'),
-            ),
-          ),
         ),
         h(
           'div',
-          { className: 'dsh-team-layout' },
-          h(
-            'aside',
-            { className: 'dsh-team-side' },
+          { className: 'dsh-team-tabs', role: 'tablist', 'aria-label': t('tabsLabel') },
+          ...TABS.map((item) =>
             h(
-              Card,
-              { title: t('catalogLabel'), count: `${visibleTemplates.length}/${TASK_TEMPLATES.length}`, titleAttr: t('titleTemplate') },
-              h('input', {
-                className: 'dsh-team-search',
-                type: 'search',
-                value: search,
-                placeholder: t('searchPlaceholder'),
-                title: t('titleSearch'),
-                'aria-label': t('searchLabel'),
-                onChange: (event) => setSearch(event.target.value),
-              }),
-              h(
-                'div',
-                { className: 'dsh-team-categories', role: 'group', 'aria-label': t('catalogLabel') },
-                ...categories.map((item) =>
-                  h(
-                    'button',
-                    {
-                      key: item.id,
-                      type: 'button',
-                      className:
-                        category === item.id ? 'dsh-team-category is-active' : 'dsh-team-category',
-                      title: t('titleCategory'),
-                      'aria-pressed': category === item.id,
-                      'data-category': item.id,
-                      onClick: () => setCategory(item.id),
-                    },
-                    item.label,
-                  ),
-                ),
-              ),
-              visibleTemplates.length === 0
-                ? h(
-                    'div',
-                    { className: 'dsh-team-empty' },
-                    h('span', { className: 'dsh-team-empty-icon', 'aria-hidden': 'true' }, '🔍'),
-                    h('p', { className: 'dsh-team-empty-text' }, t('searchEmpty')),
-                  )
-                : h(
-                    'div',
-                    { className: 'dsh-team-catalog' },
-                    ...visibleTemplates.map((item) =>
-                      h(
-                        'button',
-                        {
-                          key: item.id,
-                          type: 'button',
-                          className: 'dsh-team-catalog-row',
-                          'data-template': item.id,
-                          title: t('titleTemplate'),
-                          onClick: () => applyTemplate(item),
-                        },
-                        h('span', { className: 'dsh-team-catalog-icon', 'aria-hidden': 'true' }, item.icon),
-                        h(
-                          'span',
-                          { className: 'dsh-team-catalog-text' },
-                          h('span', { className: 'dsh-team-catalog-title' }, t(item.titleKey)),
-                          h('span', { className: 'dsh-team-catalog-desc' }, t(item.descKey)),
-                          h(
-                            'span',
-                            { className: 'dsh-team-catalog-meta' },
-                            `${categoryLabelOf(item.category, t)} · ${roleCountLabel(item)}`,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              h('p', { className: 'dsh-team-hint is-plain' }, t('catalogHint')),
-            ),
-            h(
-              Card,
-              { title: t('myTemplatesLabel'), count: userTemplates.length },
-              h(
-                'div',
-                { className: 'dsh-team-row' },
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'dsh-team-btn is-small',
-                    title: t('titleExportTemplates'),
-                    onClick: () => void exportUserTemplates(),
-                  },
-                  t('exportTemplates'),
-                ),
-                h(
-                  'label',
-                  { className: 'dsh-team-btn is-small dsh-team-import', title: t('titleImportTemplates') },
-                  t('importTemplates'),
-                  h('input', {
-                    className: 'dsh-team-file',
-                    type: 'file',
-                    accept: '.json,application/json',
-                    'aria-label': t('importTemplates'),
-                    onChange: (event) => void importUserTemplates(event),
-                  }),
-                ),
-              ),
-              userTemplates.length === 0
-                ? h('p', { className: 'dsh-team-hint is-plain' }, t('myTemplatesEmpty'))
-                : h(
-                    'div',
-                    { className: 'dsh-team-user-list' },
-                    ...userTemplates.map((entry) =>
-                      h(UserTemplateRow, {
-                        key: entry.id,
-                        entry,
-                        t,
-                        onApply: applyUserTemplate,
-                        pendingDelete: pendingDeleteId === entry.id,
-                        onDelete: (item) => {
-                          setPendingDeleteId(item.id)
-                          notify(t('titleConfirmDeleteUserTemplate'))
-                        },
-                        onConfirmDelete: deleteUserTemplate,
-                        onCancelDelete: () => {
-                          setPendingDeleteId('')
-                          notify('')
-                        },
-                      }),
-                    ),
-                  ),
-            ),
-          ),
-          h(
-            'div',
-            { className: 'dsh-team-main' },
-            h(
-              Card,
+              'button',
               {
-                title: t('rolesLabel'),
-                count: `${chosen.length}/${ROLES.length}`,
-                titleAttr: t('rolesHint'),
+                key: item.id,
+                type: 'button',
+                role: 'tab',
+                id: `dsh-team-tab-${item.id}`,
+                'aria-selected': activeTab === item.id,
+                'aria-controls': `dsh-team-panel-${item.id}`,
+                className: activeTab === item.id ? 'dsh-team-tab is-active' : 'dsh-team-tab',
+                title: t(item.hintKey),
+                'data-tab': item.id,
+                onClick: () => switchTab(item.id),
               },
-              h('p', { className: 'dsh-team-hint is-plain' }, t('rolesHint')),
-              h(
-                'div',
-                { className: 'dsh-team-roles' },
-                ...ROLES.map((role) =>
-                  h(RoleOption, { key: role.id, role, t, checked: roles[role.id] === true, onToggle: toggleRole }),
-                ),
-              ),
-            ),
-            h(
-              Card,
-              { title: t('planLabel'), titleAttr: t('titleDependencies') },
-              h(
-                'p',
-                { className: 'dsh-team-hint is-plain' },
-                plan.length === 0
-                  ? t('planEmpty')
-                  : plan.map((group) => t(group.stage.labelKey)).join(' → '),
-              ),
-              plan.length === 0
-                ? null
-                : h(
-                    'div',
-                    { className: 'dsh-team-plan' },
-                    ...plan.map((group, index) =>
-                      h(
-                        'div',
-                        { key: group.stage.id, className: 'dsh-team-plan-step', 'data-stage': group.stage.id },
-                        h('span', { className: 'dsh-team-plan-num' }, String(index + 1)),
-                        h(
-                          'div',
-                          { className: 'dsh-team-plan-body' },
-                          h('span', { className: 'dsh-team-plan-stage' }, t(group.stage.labelKey)),
-                          h(
-                            'span',
-                            { className: 'dsh-team-plan-roles' },
-                            ...group.roles.map((role) =>
-                              h('span', { key: role.id, className: 'dsh-team-plan-chip' }, t(role.labelKey)),
-                            ),
-                            group.roles.length > 1
-                              ? h(
-                                  'span',
-                                  { className: 'dsh-team-plan-mode' },
-                                  parallel ? t('planParallel') : t('planSequential'),
-                                )
-                              : null,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              h('p', { className: 'dsh-team-hint', title: t('titleDependencies') }, t('planHint')),
-            ),
-            h(
-              Card,
-              { title: t('variablesLabel') },
-              h(
-                'div',
-                { className: 'dsh-team-values' },
-                ...VARIABLE_FIELDS.map((field) =>
-                  h(
-                    'label',
-                    { key: field.id, className: 'dsh-team-value' },
-                    h('span', { className: 'dsh-team-value-label' }, t(field.labelKey)),
-                    h('input', {
-                      className: 'dsh-team-input',
-                      type: 'text',
-                      value: values[field.id] ?? '',
-                      placeholder: t(field.placeholderKey),
-                      'aria-label': t(field.labelKey),
-                      'data-variable': field.id,
-                      onChange: (event) => setValue(field.id, event.target.value),
-                    }),
-                  ),
-                ),
-                h(
-                  'span',
-                  { className: 'dsh-team-value-date', title: t('dateLabel') },
-                  h('span', { className: 'dsh-team-value-label' }, t('dateLabel')),
-                  h('span', { className: 'dsh-team-value-date-text', 'data-variable': 'date' }, values.date),
-                ),
-              ),
-              h('p', { className: 'dsh-team-hint is-plain' }, t('variablesHint')),
-            ),
-            h(
-              Card,
-              { title: t('taskLabel'), className: 'dsh-team-task' },
-              h('p', { className: 'dsh-team-hint is-plain' }, t('taskHint')),
-              h('textarea', {
-                className: 'dsh-team-area',
-                placeholder: t('taskPlaceholder'),
-                title: t('taskHint'),
-                'aria-label': t('taskLabel'),
-                value: task,
-                onChange: (event) => {
-                  setTask(event.target.value)
-                  setPendingClear(false)
-                },
-              }),
-              h(
-                'label',
-                { className: 'dsh-team-check', title: t('titleParallel') },
-                h('input', {
-                  type: 'checkbox',
-                  checked: parallel,
-                  onChange: (event) => setParallel(event.target.checked),
-                }),
-                h('span', { className: 'dsh-team-check-text' }, t('parallelLabel')),
-              ),
-              h(
-                'label',
-                { className: 'dsh-team-value', title: t('titleName') },
-                h('span', { className: 'dsh-team-value-label' }, t('nameLabel')),
-                h('input', {
-                  className: 'dsh-team-input',
-                  type: 'text',
-                  value: templateName,
-                  placeholder: t('namePlaceholder'),
-                  title: t('titleName'),
-                  'aria-label': t('nameLabel'),
-                  onChange: (event) => setTemplateName(event.target.value),
-                }),
-              ),
-              h(
-                'div',
-                { className: 'dsh-team-row' },
-                h(
-                  'button',
-                  { type: 'button', className: 'dsh-team-btn is-primary', title: t('titleBuild'), onClick: build },
-                  t('build'),
-                ),
-                h(
-                  'button',
-                  { type: 'button', className: 'dsh-team-btn', title: t('titleCopy'), onClick: () => void copy() },
-                  t('copy'),
-                ),
-                h(
-                  'button',
-                  { type: 'button', className: 'dsh-team-btn', title: t('titleExport'), onClick: () => void exportMarkdown() },
-                  t('export'),
-                ),
-                h(
-                  'button',
-                  { type: 'button', className: 'dsh-team-btn', title: t('titleSaveTemplate'), onClick: saveTemplate },
-                  t('saveTemplate'),
-                ),
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'dsh-team-btn is-danger',
-                    title: pendingClear && hasTask ? t('titleConfirmClear') : t('titleClear'),
-                    onClick: clear,
-                  },
-                  pendingClear && hasTask ? t('confirmClear') : t('clear'),
-                ),
-              ),
-            ),
-            h(
-              Card,
-              { title: t('previewLabel') },
-              hasTask && previewLines !== null
-                ? h(
-                    'pre',
-                    { className: 'dsh-team-pre' },
-                    ...previewLines.flatMap((parts, index) => [...renderParts(parts, t, `line-${index}`), '\n']),
-                  )
-                : h('p', { className: 'dsh-team-hint is-plain' }, t('previewEmpty')),
-              notice === ''
-                ? null
-                : h(
-                    'span',
-                    {
-                      className: noticeKind === 'error' ? 'dsh-team-notice is-error' : 'dsh-team-notice',
-                      role: noticeKind === 'error' ? 'alert' : 'status',
-                      'aria-live': noticeKind === 'error' ? 'assertive' : 'polite',
-                    },
-                    notice,
-                  ),
-            ),
-            h(
-              Card,
-              {
-                title: t('checklistLabel'),
-                count: `${progress.checked}/${progress.total}`,
-                titleAttr: t('titleChecklist'),
-              },
-              h(
-                'div',
-                { className: 'dsh-team-row' },
-                h(
-                  'span',
-                  { className: 'dsh-team-progress', title: t('titleChecklist') },
-                  `${t('checklistProgress')}: ${progress.checked}/${progress.total}`,
-                ),
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'dsh-team-btn is-small',
-                    title: t('checklistReset'),
-                    onClick: resetChecklist,
-                  },
-                  t('checklistReset'),
-                ),
-              ),
-              h(
-                'div',
-                { className: 'dsh-team-checklist' },
-                ...CHECKLIST.map((item) =>
-                  h(
-                    'label',
-                    { key: item.id, className: 'dsh-team-check', title: t('titleChecklist'), 'data-check': item.id },
-                    h('input', {
-                      type: 'checkbox',
-                      checked: checklist[item.id] === true,
-                      onChange: () => toggleCheck(item.id),
-                    }),
-                    h('span', { className: 'dsh-team-check-text' }, t(item.labelKey)),
-                  ),
-                ),
-              ),
-              h('p', { className: 'dsh-team-hint is-plain' }, t('checklistHint')),
-            ),
-            h(
-              Card,
-              { title: t('historyLabel'), count: history.length, titleAttr: t('titleHistory') },
-              history.length === 0
-                ? h(
-                    'div',
-                    { className: 'dsh-team-history-empty' },
-                    h('span', { className: 'dsh-team-history-empty-icon', 'aria-hidden': 'true' }, '🕘'),
-                    h('p', { className: 'dsh-team-history-empty-text' }, t('historyEmpty')),
-                  )
-                : h(
-                    'div',
-                    { className: 'dsh-team-board' },
-                    ...groups.map((group) =>
-                      h(HistoryColumn, {
-                        key: group.status.id,
-                        group,
-                        t,
-                        onRepeat: repeatEntry,
-                        onAdvance: advanceEntry,
-                      }),
-                    ),
-                  ),
+              t(item.labelKey),
             ),
           ),
         ),
+        notice === ''
+          ? null
+          : h(
+              'span',
+              {
+                className: noticeKind === 'error' ? 'dsh-team-notice is-error' : 'dsh-team-notice',
+                role: noticeKind === 'error' ? 'alert' : 'status',
+                'aria-live': noticeKind === 'error' ? 'assertive' : 'polite',
+              },
+              notice,
+            ),
+        h(
+          'div',
+          {
+            className: 'dsh-team-panel',
+            role: 'tabpanel',
+            id: `dsh-team-panel-${activeTab}`,
+            'aria-labelledby': `dsh-team-tab-${activeTab}`,
+            'data-tab': activeTab,
+          },
+          activeTab === 'build'
+            ? buildNodes
+            : activeTab === 'roles'
+              ? rolesNodes
+              : activeTab === 'templates'
+                ? templateNodes
+                : historyNodes,
+        ),
       )
     }
-
     /** Содержимое страницы своего плагина. */
     function DetailCard_dshteam(props) {
       const subject = props?.subject
@@ -2379,15 +2863,15 @@ window.__ModuleLoader__.load({
             ? subject.id
             : ''
       if (packageName !== 'dsh-team') return null
-      return h(TeamPage)
+      return h(TeamPage, props)
     }
 
     /**
      * Собственная main-панель: клик в левой панели показывает только сборку
      * задания командой — тот же компонент, что и в карточке плагина.
      */
-    function TeamPanelPage() {
-      return h(TeamPage)
+    function TeamPanelPage(props) {
+      return h(TeamPage, props)
     }
 
     /** Эмодзи-иконка строки в левой панели (size задаёт хост: 16 или 18). */
@@ -2409,8 +2893,20 @@ window.__ModuleLoader__.load({
     }
 
     function apply(ctx) {
-      ctx.locale.register(NS, { en, ru })
-      translate = ctx.locale.bind(NS)
+      teamContext = ctx
+      const registerLocale = () => {
+        try {
+          return ctx.locale.register(NS, { en, ru })
+        } catch (error) {
+          // HMR заменяет модуль поверх прежнего экземпляра. Словарь старой
+          // версии мог остаться без disposer — не теряем из-за него панель.
+          if (!String(error?.message ?? error).includes(`locale namespace "${NS}" already has locale`)) throw error
+          return () => {}
+        }
+      }
+      if (typeof ctx.effect === 'function') ctx.effect(registerLocale, 'dsh-team: locale dictionaries')
+      else registerLocale()
+      hostTranslate = ctx.locale.bind(NS)
 
       try {
         ctx.slots.inject('plugins.detail.section', () =>
@@ -2497,6 +2993,8 @@ window.__ModuleLoader__.load({
     exports.composeRequest = composeRequest
     exports.renderTemplate = renderTemplate
     exports.textParts = textParts
+    exports.usedPlaceholders = usedPlaceholders
+    exports.formatText = formatText
     exports.buildPlan = buildPlan
     exports.normalizeRoles = normalizeRoles
     exports.selectedRoles = selectedRoles
@@ -2528,6 +3026,7 @@ window.__ModuleLoader__.load({
     exports.CATEGORIES = CATEGORIES
     exports.CHECKLIST = CHECKLIST
     exports.STATUSES = STATUSES
+    exports.TABS = TABS
     exports.TASK_TEMPLATES = TASK_TEMPLATES
     exports.TASK_PROMPTS = TASK_PROMPTS
     exports.CSS = CSS

@@ -104,6 +104,18 @@ const FILLED = {
 }
 const EMPTY = {}
 
+/** Демо-сессии для стандартного хука useSessions (как их отдаёт слот DSH). */
+const DEMO_SESSIONS = {
+  ids: ['session-a', 'session-b'],
+  byId: {
+    'session-a': { id: 'session-a', displayTitle: 'DSH HOME — миграция', updatedAt: 200, origin: 'agent', cwd: 'C:\\Projects\\dsh' },
+    'session-b': { id: 'session-b', displayTitle: 'DSH JOB — релиз', updatedAt: 100, origin: 'agent', cwd: 'C:\\Projects\\job' },
+  },
+  phase: 'ready',
+  projectionsBySession: {},
+}
+const DEMO_TABS = ['build', 'roles', 'templates', 'history']
+
 function expand(node) {
   if (node === null || node === undefined || typeof node === 'boolean') return null
   if (Array.isArray(node)) return node.map(expand)
@@ -172,10 +184,16 @@ function html(node) {
 }
 
 function renderDemo(initial) {
-  return html(expand(module.TeamPage({ initial })))
+  return html(expand(module.TeamPage({
+    initial,
+    useSessions: (selector) => selector(DEMO_SESSIONS),
+  })))
 }
 
 const filledHtml = renderDemo(FILLED)
+const tabHtml = JSON.stringify(Object.fromEntries(
+  DEMO_TABS.map((tab) => [tab, renderDemo({ ...FILLED, tab, targetSessionId: 'session-a' })]),
+))
 const emptyHtml = renderDemo(EMPTY)
 
 const THEME_TOKENS = `
@@ -221,11 +239,13 @@ const htmlDoc = `<!doctype html>
   var params = new URLSearchParams(location.search)
   var theme = params.get('theme') === 'light' ? 'light' : 'dark'
   var view = params.get('view') === 'empty' ? 'empty' : 'filled'
+  var tab = params.get('tab') || 'build'
+  var tabHtml = ${tabHtml}
   document.getElementById('theme').dataset.theme = theme
-  document.getElementById('frame').innerHTML = view === 'empty' ? ${JSON.stringify(emptyHtml)} : ${JSON.stringify(filledHtml)}
+  document.getElementById('frame').innerHTML = view === 'empty' ? ${JSON.stringify(emptyHtml)} : (tabHtml[tab] || ${JSON.stringify(filledHtml)})
   var caption = document.getElementById('caption')
   if (params.get('caption') === '0' && caption) caption.remove()
-  else if (caption) caption.textContent = 'dsh-team · Команда · ' + (view === 'empty' ? 'пусто' : 'заполнено') + ' · ' + (theme === 'light' ? 'светлая тема' : 'тёмная тема')
+  else if (caption) caption.textContent = 'dsh-team · Команда · ' + (view === 'empty' ? 'пусто' : 'заполнено · ' + tab) + ' · ' + (theme === 'light' ? 'светлая тема' : 'тёмная тема')
   if (params.get('scroll') === '0') return
   requestAnimationFrame(function () {
     var page = document.querySelector('.dsh-team-page')

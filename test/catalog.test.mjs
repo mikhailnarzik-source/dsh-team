@@ -137,7 +137,7 @@ test('UI каталога: поиск, категории, клик по шаб�
   search.props.onChange({ target: { value: 'релиз' } })
   assert.equal(client.setters[0].value, 'релиз', 'поиск пишет состояние')
 
-  const rows = findAll(page, (element) => element.props.className === 'dsh-team-catalog-row')
+  const rows = findAll(page, (element) => element.props.className?.split(' ').includes('dsh-team-template'))
   assert.equal(rows.length, 9, 'все шаблоны в каталоге')
   for (const row of rows) {
     assert.equal(row.type, 'button')
@@ -153,24 +153,25 @@ test('UI каталога: поиск, категории, клик по шаб�
   assert.equal(client.setters[3].value.checker, true)
   assert.equal(client.setters[4].value, auditItem.parallel, 'порядок из шаблона')
   assert.equal(client.setters[5].value, t('templateApplied'), 'уведомление')
+  assert.equal(client.setters[15].value, 'audit', 'выбранный шаблон запоминается для подписи')
 
   // Сетка и адаптив каталога.
-  assert.match(css, /\.dsh-team-catalog-row\{[^}]*display:flex[^}]*width:100%[^}]*border-radius:10px/)
+  assert.match(css, /\.dsh-team-template\{[^}]*display:flex[^}]*width:100%[^}]*border-radius:12px/)
   assert.match(css, /\.dsh-team-category\{[^}]*height:32px[^}]*border-radius:10px/)
-  assert.match(css, /@media \(max-width:900px\)\{\.dsh-team-layout\{grid-template-columns:minmax\(0, 1fr\)\}/)
-  assert.match(css, /\.dsh-team-catalog\{[^}]*max-height:360px[^}]*overflow-y:auto/, 'длинный каталог прокручивается сам')
+  assert.match(css, /\.dsh-team-templates\{[^}]*grid-template-columns:repeat\(auto-fit/, 'шаблоны — адаптивная сетка')
+  assert.match(css, /@media \(max-width:480px\)\{[^@]*\.dsh-team-templates\{grid-template-columns:minmax\(0, 1fr\)\}/, 'на узком экране — одна колонка')
 })
 
 test('UI каталога: пустой результат поиска — понятное состояние', () => {
   const empty = renderTeam(client, { search: 'ничего-такого-нет' })
-  const rows = findAll(empty.page, (element) => element.props.className === 'dsh-team-catalog-row')
+  const rows = findAll(empty.page, (element) => element.props.className?.split(' ').includes('dsh-team-template'))
   assert.equal(rows.length, 0, 'строк нет')
   const state = findAll(empty.page, (element) => element.props.className === 'dsh-team-empty')[0]
   assert.ok(state, 'пустое состояние')
   assert.equal(textsOf(state).join(' ').includes(t('searchEmpty')), true)
 })
 
-test('версия не менялась (1.1.25), prompts публикуется в пакете', () => {
-  assert.equal(PACKAGE_JSON.version, '1.1.25')
+test('версия 1.2.0, prompts публикуется в пакете', () => {
+  assert.equal(PACKAGE_JSON.version, '1.2.0')
   assert.ok(PACKAGE_JSON.files.includes('prompts'), 'package.json публикует prompts')
 })

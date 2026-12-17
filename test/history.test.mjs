@@ -57,7 +57,7 @@ test('статусы доски: sent → work → done, дальше не ид�
 
 test('доска: три колонки, записи в своих колонках, пустая колонка с «—»', () => {
   const ui = loadClient()
-  const { page } = renderTeam(ui, { history: HISTORY })
+  const { page } = renderTeam(ui, { tab: 'history', history: HISTORY })
   const columns = findAll(page, (element) => element.props.className === 'dsh-team-board-col')
   assert.deepEqual(columns.map((column) => column.props['data-status']), ['sent', 'work', 'done'])
 
@@ -73,7 +73,7 @@ test('доска: три колонки, записи в своих колонк
   }
 
   // Колонка без записей: короткая заглушка, а не пустота.
-  const empty = renderTeam(loadClient(), { history: [HISTORY[0]] })
+  const empty = renderTeam(loadClient(), { tab: 'history', history: [HISTORY[0]] })
   const doneColumn = findAll(empty.page, (element) => element.props['data-status'] === 'done')[0]
   assert.ok(findAll(doneColumn, (element) => element.props.className === 'dsh-team-board-empty')[0], 'заглушка пустой колонки')
 
@@ -85,12 +85,15 @@ test('доска: три колонки, записи в своих колонк
 
 test('кнопка статуса двигает отправлено → в работе и пишет в localStorage', () => {
   const ui = loadClient()
-  const { page } = renderTeam(ui, { history: HISTORY })
+  const { page } = renderTeam(ui, { tab: 'history', history: HISTORY })
   const sentColumn = findAll(page, (element) => element.props['data-status'] === 'sent')[0]
   const row = findAll(sentColumn, (element) => element.props.className === 'dsh-team-board-row')[0]
   const buttons = findAll(row, (element) => element.type === 'button')
   assert.equal(buttons.length, 2, 'в отправленном: в работу и повторить')
-  assert.equal(buttons[0].props.title, t('advanceWork'))
+  assert.equal(buttons[0].props.title, `${t('advanceWork')}: ${HISTORY[0].task}`)
+  assert.equal(buttons[0].props['aria-label'], `${t('advanceWork')}: ${HISTORY[0].task}`, 'aria-label называет задачу')
+  assert.equal(buttons[1].props.title, `${t('historyRepeatTitle')}: ${HISTORY[0].task}`)
+  assert.equal(buttons[1].props['aria-label'], `${t('repeat')}: ${HISTORY[0].task}`, 'повтор называет задачу')
   buttons[0].props.onClick()
   const next = ui.setters[11].value
   assert.equal(next.find((entry) => entry.task === HISTORY[0].task).status, 'work', 'статус обновлён')
@@ -103,12 +106,13 @@ test('кнопка статуса двигает отправлено → в р�
   const doneRow = findAll(doneColumn, (element) => element.props.className === 'dsh-team-board-row')[0]
   const doneButtons = findAll(doneRow, (element) => element.type === 'button')
   assert.equal(doneButtons.length, 1, 'у готовой записи только «Повторить»')
-  assert.equal(doneButtons[0].props.title, t('historyRepeatTitle'))
+  assert.equal(doneButtons[0].props.title, `${t('historyRepeatTitle')}: ${HISTORY[2].task}`)
+  assert.equal(doneButtons[0].props['aria-label'], `${t('repeat')}: ${HISTORY[2].task}`)
 })
 
 test('повтор одним кликом: задача, роли и порядок возвращаются в поля', () => {
   const ui = loadClient()
-  const { page } = renderTeam(ui, { history: HISTORY })
+  const { page } = renderTeam(ui, { tab: 'history', history: HISTORY })
   const doneColumn = findAll(page, (element) => element.props['data-status'] === 'done')[0]
   const row = findAll(doneColumn, (element) => element.props.className === 'dsh-team-board-row')[0]
   const repeat = findAll(row, (element) => element.type === 'button')[0]
@@ -156,7 +160,7 @@ test('старая история без статуса читается как 
 
 test('пустая история — состояние с иконкой и подсказкой', () => {
   const ui = loadClient()
-  const { page } = renderTeam(ui)
+  const { page } = renderTeam(ui, { tab: 'history' })
   const empty = findAll(page, (element) => element.props.className === 'dsh-team-history-empty')[0]
   assert.ok(empty, 'пустое состояние')
   const icon = findAll(empty, (element) => element.props.className === 'dsh-team-history-empty-icon')[0]

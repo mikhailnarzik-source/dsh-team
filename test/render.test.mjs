@@ -14,7 +14,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { loadClient, renderTeam, findAll, textsOf, buttonByTitle, PACKAGE } from './helpers.mjs'
+import { loadClient, renderTeam, findAll, textsOf, buttonByTitle, sessionsProps, PACKAGE } from './helpers.mjs'
 
 const client = loadClient()
 const module = client.module
@@ -44,72 +44,103 @@ test('страница: flex-колонка 960, своя прокрутка и 
   assert.doesNotMatch(css, /\.dsh-team-page\{[^}]*height:100vh/, 'нет 100vh')
 })
 
-test('раскладка: слева каталог, справа форма; на 900 px — одна колонка', () => {
-  const layout = findAll(page, (element) => element.props.className === 'dsh-team-layout')[0]
-  assert.ok(layout, 'контейнер раскладки')
-  assert.equal(layout.children[0].props.className, 'dsh-team-side', 'первым идёт каталог')
-  assert.equal(layout.children[1].props.className, 'dsh-team-main', 'справа форма')
-  assert.ok(findAll(layout.children[0], (element) => element.props.className === 'dsh-team-search')[0], 'поиск в левой колонке')
+test('вкладки: четыре раздела, по умолчанию открыт «Собрать задание»', () => {
+  const tabs = findAll(page, (element) => String(element.props.className ?? '').split(' ').includes('dsh-team-tab'))
+  assert.deepEqual(tabs.map((tab) => tab.props['data-tab']), ['build', 'roles', 'templates', 'history'])
+  assert.equal(tabs[0].props.role, 'tab')
+  assert.equal(tabs[0].props['aria-selected'], true)
+  assert.equal(tabs[0].props.className, 'dsh-team-tab is-active')
+  assert.ok(tabs[0].props.title, 'у вкладки есть подсказка')
+  assert.equal(tabs[1].props['aria-selected'], false)
 
-  assert.match(css, /\.dsh-team-layout\{[^}]*grid-template-columns:minmax\(0, 268px\) minmax\(0, 1fr\)/, 'две колонки')
-  assert.match(css, /\.dsh-team-layout\{[^}]*min-width:0/)
-  assert.match(css, /@media \(max-width:900px\)\{\.dsh-team-layout\{grid-template-columns:minmax\(0, 1fr\)\}/, 'на 900 — одна колонка')
-  assert.match(css, /\.dsh-team-side\{[^}]*min-width:0/, 'левая колонка сжимается')
-  assert.match(css, /\.dsh-team-main\{[^}]*min-width:0/, 'правая колонка сжимается')
+  const panel = findAll(page, (element) => element.props.className === 'dsh-team-panel')[0]
+  assert.ok(panel, 'область вкладки')
+  assert.equal(panel.props.role, 'tabpanel')
+  assert.equal(panel.props['data-tab'], 'build')
+  assert.equal(tabs[0].props['aria-controls'], panel.props.id)
+
+  // На вкладке сборки нет ролей и чек-листа — они не перегружают первый экран.
+  assert.equal(findAll(page, (element) => /^dsh-team-role( |$)/.test(String(element.props.className ?? ''))).length, 0)
+  assert.equal(findAll(page, (element) => element.props['data-check'] !== undefined).length, 0)
+
+  tabs[1].props.onClick()
+  assert.equal(client.setters[14].value, 'roles', 'клик по вкладке переключает состояние')
+  assert.equal(client.setters[5].value, '', 'уведомление прошлой вкладки очищается')
+
+  const roles = renderTeam(client, { tab: 'roles' })
+  assert.equal(findAll(roles.page, (element) => /^dsh-team-role( |$)/.test(String(element.props.className ?? ''))).length, 11, 'роли — на своей вкладке')
+  assert.equal(findAll(roles.page, (element) => element.props['data-check'] !== undefined).length, 7, 'чек-лист — там же')
+
+  assert.match(css, /\.dsh-team-tabs\{[^}]*flex-wrap:wrap/, 'вкладки переносятся')
+  assert.match(css, /\.dsh-team-tab\.is-active\{[^}]*brand-primary/, 'активная вкладка подсвечена')
+  assert.match(css, /\.dsh-team-panel\{[^}]*display:flex[^}]*flex-direction:column/, 'содержимое вкладки — колонка карточек')
 })
 
-test('шапка: иконка 52, заголовок, подзаголовок, чип порядка и «Обновить»', () => {
+test('шапка: иконка 52, заголовок, подзаголовок; без дублирующего чипа и «Обновить»', () => {
   const icon = findAll(page, (element) => element.props.className === 'dsh-team-head-icon')[0]
   assert.equal(textsOf(icon).join(''), '👥')
   const title = findAll(page, (element) => element.props.className === 'dsh-team-head-title')[0]
   assert.equal(textsOf(title).join(''), t('heading'))
   const subtitle = findAll(page, (element) => element.props.className === 'dsh-team-head-sub')[0]
   assert.equal(textsOf(subtitle).join(''), t('hint'))
-  const chip = findAll(page, (element) => element.props.className === 'dsh-team-chip')[0]
-  assert.equal(chip.props.role, 'status')
-  assert.equal(chip.props.title, t('titleChipParallel'), 'по умолчанию роли параллельны')
-  assert.ok(findAll(chip, (element) => element.props.className === 'dsh-team-chip-dot')[0])
-  const refresh = buttonByTitle(page, t('titleRefresh'))
-  assert.ok(refresh, 'кнопка «Обновить»')
+  assert.equal(findAll(page, (element) => element.props.className === 'dsh-team-chip').length, 0, 'чип порядка убран из шапки')
+  assert.equal(buttonByTitle(page, t('titleRefresh')), undefined, 'обновление переехало во вкладку «Мои шаблоны»')
+  const templatesTab = renderTeam(client, { tab: 'templates' }).page
+  assert.ok(buttonByTitle(templatesTab, t('titleRefresh')), 'кнопка «Обновить» есть на вкладке шаблонов')
   assert.match(css, /\.dsh-team-head-icon\{[^}]*width:52px;height:52px;border-radius:14px/)
 })
 
-test('обязательные блоки и компактный состав страницы', () => {
-  // Карточки-секции: каталог, мои шаблоны, роли, порядок, переменные, задача,
-  // предпросмотр, чек-лист, история — девять.
-  const cards = findAll(page, (element) => element.type === 'section' && String(element.props.className ?? '').startsWith('dsh-team-card'))
-  assert.equal(cards.length, 9, 'девять карточек-секций')
-  assert.equal(findAll(page, (element) => element.props.className === 'dsh-team-card-bar').length, 9, 'полоска у заголовка')
-
-  assert.equal(findAll(page, (element) => element.props.className === 'dsh-team-search').length, 1, 'поиск каталога')
-  assert.ok(findAll(page, (element) => /^dsh-team-category( |$)/.test(String(element.props.className ?? ''))).length >= 9, 'категории')
-  assert.equal(findAll(page, (element) => element.props.className === 'dsh-team-catalog-row').length, 9, 'шаблоны каталога')
-  assert.equal(findAll(page, (element) => /^dsh-team-role( |$)/.test(String(element.props.className ?? ''))).length, 11, 'роли карточками')
-  assert.equal(findAll(page, (element) => element.type === 'input' && element.props['data-variable'] !== undefined).length, 5, 'пять полей переменных')
-  assert.equal(findAll(page, (element) => element.props['data-variable'] === 'date').length, 1, 'авто-дата')
-  assert.equal(findAll(page, (element) => element.props.className === 'dsh-team-area').length, 1, 'поле задачи')
-  assert.equal(findAll(page, (element) => element.props.className === 'dsh-team-pre').length, 0, 'пустой предпросмотр не рисует <pre>')
-  assert.ok(textsOf(findAll(page, (element) => element.props.className === 'dsh-team-card')).join(' ').includes(t('previewEmpty')))
-  assert.equal(findAll(page, (element) => element.props['data-check'] !== undefined).length, 7, 'чек-лист из семи пунктов')
-  const steps = findAll(page, (element) => element.props.className === 'dsh-team-plan-step')
-  assert.deepEqual(steps.map((step) => step.props['data-stage']), ['analyze', 'implement', 'verify'], 'порядок по умолчанию')
-
-  // Куда нажимать: собрать, скопировать, экспорт, сохранить, очистить.
-  for (const titleKey of ['titleBuild', 'titleCopy', 'titleExport', 'titleSaveTemplate', 'titleClear']) {
-    assert.ok(buttonByTitle(page, t(titleKey)), `кнопка ${titleKey}`)
-  }
-  for (const labelKey of ['build', 'copy', 'export', 'saveTemplate', 'clear', 'refresh']) {
-    assert.ok(textsOf(page).join(' ').includes(t(labelKey)), `строка ${labelKey}`)
+test('вкладка «Собрать»: пять шагов, шаблоны сеткой и отправка в сессию', () => {
+  const built = renderTeam(client, {}, sessionsProps())
+  const buildPage = built.page
+  const cards = findAll(buildPage, (element) => element.type === 'section' && String(element.props.className ?? '').startsWith('dsh-team-card'))
+  assert.equal(cards.length, 6, 'шаблон, задача, значения, команда, отправка и предпросмотр')
+  assert.equal(findAll(buildPage, (element) => element.props.className === 'dsh-team-card-bar').length, 6, 'полоска у заголовка')
+  const buildText = textsOf(buildPage).join(' ')
+  for (const key of ['stepTemplate', 'stepTask', 'stepValues', 'stepTeam', 'stepSend']) {
+    assert.ok(buildText.includes(t(key)), `шаг ${key}`)
   }
 
-  // Подсказки title у неочевидных действий.
-  assert.ok(buttonByTitle(page, t('titleSearch')) === undefined, 'поиск — не кнопка')
-  assert.equal(findAll(page, (element) => element.props.className === 'dsh-team-search')[0].props.title, t('titleSearch'))
-  assert.ok(findAll(page, (element) => element.props.className === 'dsh-team-area')[0].props.title, 'подсказка у поля задачи')
-  assert.ok(buttonByTitle(page, t('titleExportTemplates')), 'подсказка у экспорта шаблонов')
-  const importer = findAll(page, (element) => element.props.className?.includes('dsh-team-import'))[0]
+  assert.equal(findAll(buildPage, (element) => element.props.className === 'dsh-team-search').length, 1, 'поиск шаблонов')
+  assert.equal(findAll(buildPage, (element) => /^dsh-team-category( |$)/.test(String(element.props.className ?? ''))).length, 9, 'категории')
+  assert.equal(findAll(buildPage, (element) => element.props.className?.split(' ').includes('dsh-team-template')).length, 9, 'шаблоны сеткой')
+  assert.equal(findAll(buildPage, (element) => element.props.className === 'dsh-team-area').length, 1, 'поле задачи')
+  assert.ok(buildText.includes(t('variablesNone')), 'без подстановок нет лишних полей')
+  assert.equal(findAll(buildPage, (element) => element.type === 'input' && element.props['data-variable'] !== undefined).length, 0)
+  assert.equal(findAll(buildPage, (element) => element.props.className === 'dsh-team-role-chip').length, 3, 'по умолчанию три роли в сводке')
+  assert.equal(findAll(buildPage, (element) => element.props['data-session-select'] !== undefined).length, 1, 'выбор сессии')
+  const options = findAll(buildPage, (element) => element.type === 'option')
+  assert.deepEqual(options.map((option) => textsOf(option).join('')), ['Выберите сессию…', 'Основная сессия', 'Другая сессия'], 'субагенты скрыты, свежие сессии сверху')
+  assert.equal(findAll(buildPage, (element) => element.props.className === 'dsh-team-pre').length, 0, 'пустой предпросмотр не рисует <pre>')
+  assert.ok(textsOf(cards[cards.length - 1]).join(' ').includes(t('previewEmpty')))
+
+  for (const titleKey of ['titleSend', 'titleCopy', 'titleExport', 'titleClear', 'titleEditRoles']) {
+    assert.ok(buttonByTitle(buildPage, t(titleKey)), `кнопка ${titleKey}`)
+  }
+  assert.ok(buttonByTitle(buildPage, t('titleBuild')) === undefined, 'лишняя кнопка «Собрать» убрана')
+  assert.equal(findAll(buildPage, (element) => element.props.className === 'dsh-team-search')[0].props.title, t('titleSearch'))
+  assert.ok(findAll(buildPage, (element) => element.props.className === 'dsh-team-area')[0].props.title, 'подсказка у поля задачи')
+
+  const templates = renderTeam(client, { tab: 'templates' }).page
+  assert.ok(buttonByTitle(templates, t('titleSaveTemplate')), 'сохранение шаблона — на вкладке шаблонов')
+  assert.ok(buttonByTitle(templates, t('titleExportTemplates')), 'экспорт шаблонов')
+  const importer = findAll(templates, (element) => element.props.className?.includes('dsh-team-import'))[0]
   assert.ok(importer, 'импорт JSON — label-кнопка с файловым input')
   assert.equal(importer.props.title, t('titleImportTemplates'))
+})
+
+test('вкладка «Роли и порядок»: объяснение галочек, план, переключатель и чек-лист', () => {
+  const rolesPage = renderTeam(client, { tab: 'roles' }).page
+  const text = textsOf(rolesPage).join(' ')
+  assert.ok(text.includes(t('rolesTabHint')), 'объяснение, что значит галочка роли')
+  assert.ok(text.includes(t('parallelLabel')), 'понятная подпись переключателя')
+  assert.ok(text.includes(t('parallelHint')), 'подсказка, когда включать')
+  assert.ok(text.includes(t('checklistHint')), 'объяснение чек-листа')
+  const steps = findAll(rolesPage, (element) => element.props.className === 'dsh-team-plan-step')
+  assert.deepEqual(steps.map((step) => step.props['data-stage']), ['analyze', 'implement', 'verify'], 'порядок по умолчанию')
+  const checkbox = findAll(rolesPage, (element) => element.type === 'input' && element.props.type === 'checkbox')
+  assert.equal(checkbox.length, 19, '11 ролей + переключатель параллельности + 7 пунктов чек-листа')
+  assert.ok(buttonByTitle(rolesPage, t('titleBackToBuild')), 'возврат к заданию')
 })
 
 test('предпросмотр с задачей: готовый текст и подсветка подстановок', () => {
@@ -149,7 +180,7 @@ test('кнопки — единая система: 36/32 px, radius 10, primary
     assert.equal(button.props.type, 'button', 'все кнопки type=button')
     assert.equal(button.props.style, undefined, 'кнопки оформлены классами, без inline-стилей')
     assert.ok(
-      /^(dsh-team-btn|dsh-team-icon-btn|dsh-team-category|dsh-team-catalog-row)/.test(String(button.props.className ?? '')),
+      /^(dsh-team-btn|dsh-team-icon-btn|dsh-team-category|dsh-team-template|dsh-team-tab)/.test(String(button.props.className ?? '')),
       `кнопка в единой системе: ${button.props.className}`,
     )
   }
@@ -174,7 +205,7 @@ test('адаптив 1280/1024/768/480: без горизонтального в
   assert.match(css, /@media \(max-width:480px\)\{[^@]*\.dsh-team-head-icon\{width:44px;height:44px/, 'на 480 иконка меньше')
   assert.match(css, /@media \(max-width:480px\)\{[^@]*\.dsh-team-roles\{grid-template-columns:minmax\(0, 1fr\)\}/, 'на 480 роли в одну колонку')
   assert.match(css, /@media \(max-width:640px\)\{[^@]*\.dsh-team-values\{grid-template-columns:minmax\(0, 1fr\)\}/, 'на 640 значения в одну колонку')
-  assert.match(css, /\.dsh-team-catalog-row\{[^}]*width:100%/, 'строка каталога не шире колонки')
+  assert.match(css, /\.dsh-team-template\{[^}]*width:100%/, 'карточка шаблона не шире колонки')
   assert.doesNotMatch(css, /(?<![-a-z])width:\s*\d{3,}px/, 'нет фиксированных ширин больше 300 px')
 })
 
@@ -206,7 +237,7 @@ test('тексты: длинные абзацы по ширине, слова н
   assert.match(css, /\.dsh-team-notice\{[^}]*text-align:justify/, 'уведомление по ширине')
 })
 
-test('версия не менялась (1.1.25)', () => {
+test('версия 1.2.0', () => {
   assert.match(PACKAGE.version, /^\d+\.\d+\.\d+$/)
-  assert.equal(PACKAGE.version, '1.1.25')
+  assert.equal(PACKAGE.version, '1.2.0')
 })

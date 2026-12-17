@@ -31,7 +31,7 @@ test('экспорт .md: если не удалось ни скачать, ни
 test('экспорт шаблонов: при отказе файла и буфера — ошибка, а не «экспортированы»', async () => {
   const templates = [{ id: 'user-1', name: 'Мой', task: 'Текст', roles: { doer: true }, parallel: true, at: '2026-12-07T10:00:00.000Z' }]
   const ui = loadClient({}, { clipboardFails: true })
-  const { page } = renderTeam(ui, { userTemplates: templates })
+  const { page } = renderTeam(ui, { tab: 'templates', userTemplates: templates })
   buttonByTitle(page, ui.translate('titleExportTemplates')).props.onClick()
   await flush()
   assert.equal(ui.setters[5].value, ui.translate('exportFailedNotCopied'))
@@ -90,4 +90,17 @@ test('уведомления озвучиваются: ошибка — alert, �
   const status = findAll(okPage, (element) => element.props?.role === 'status' && String(element.props?.className ?? '').includes('notice'))[0]
   assert.ok(status, 'успешное уведомление имеет role=status')
   assert.equal(status.props['aria-live'], 'polite')
+
+  const pageChildren = okPage.children ?? []
+  const noticeIndex = pageChildren.findIndex((element) => String(element?.props?.className ?? '').includes('dsh-team-notice'))
+  const layoutIndex = pageChildren.findIndex((element) => element?.props?.className === 'dsh-team-panel')
+  assert.ok(noticeIndex >= 0 && noticeIndex < layoutIndex, 'уведомление стоит над раскладкой и видно без прокрутки')
+  const previewCard = findAll(okPage, (element) => element.props?.className === 'dsh-team-card')
+    .find((element) => textsOf(element).join(' ').includes(ui.translate('previewLabel')))
+  assert.ok(previewCard, 'карточка предпросмотра найдена')
+  assert.equal(
+    findAll(previewCard, (element) => String(element.props?.className ?? '').includes('dsh-team-notice')).length,
+    0,
+    'уведомление больше не спрятано в предпросмотре',
+  )
 })

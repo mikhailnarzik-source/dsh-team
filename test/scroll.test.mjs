@@ -104,13 +104,14 @@ test('вложенные блоки с max-height прокручиваются �
   }
 })
 
-test('на широком окне каталог и форма стоят рядом, страница остаётся 960', () => {
+test('вкладки переносятся, шаблоны в сетке, страница остаётся 960', () => {
   const css = pageCss(renderTeam(client).page)
   assert.match(css, /\.dsh-team-page\{[^}]*max-width:960px/)
-  assert.match(css, /\.dsh-team-layout\{[^}]*grid-template-columns:minmax\(0, 268px\) minmax\(0, 1fr\)/)
+  assert.match(css, /\.dsh-team-tabs\{[^}]*flex-wrap:wrap/)
+  assert.match(css, /\.dsh-team-templates\{[^}]*repeat\(auto-fit, minmax\(min\(100%, 224px\), 1fr\)\)/)
 })
 
-test('версия не менялась (1.1.25)', () => {
+test('версия 1.2.0', () => {
   assert.match(PACKAGE.version, /^\d+\.\d+\.\d+$/)
-  assert.equal(PACKAGE.version, '1.1.25')
+  assert.equal(PACKAGE.version, '1.2.0')
 })

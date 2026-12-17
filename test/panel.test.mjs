@@ -194,7 +194,7 @@ test('страница панели: сборка задания без блок
   // Функциональность на месте: каталог, роли, порядок, переменные, задача,
   // предпросмотр, чек-лист и доска истории.
   const labels = texts(page).join(' ')
-  for (const key of ['catalogLabel', 'rolesLabel', 'planLabel', 'variablesLabel', 'taskLabel', 'previewLabel', 'checklistLabel', 'historyLabel', 'copy']) {
+  for (const key of ['tabBuild', 'tabRoles', 'tabTemplates', 'tabHistory', 'stepTemplate', 'stepTask', 'stepSend', 'previewLabel', 'copy', 'export']) {
     assert.ok(labels.includes(scenario.translations[key]), `есть строка ${key}`)
   }
   assert.ok(find(page, (element) => element.props.className === 'dsh-team-card').length >= 3)
@@ -270,6 +270,6 @@ test('выгрузка плагина снимает слушатель и ст�
   assert.equal(row.disposed, true, 'строка левой панели снята')
 })
 
-test('версия не менялась (1.1.25)', () => {
-  assert.equal(PACKAGE.version, '1.1.25')
+test('версия 1.2.0', () => {
+  assert.equal(PACKAGE.version, '1.2.0')
 })
