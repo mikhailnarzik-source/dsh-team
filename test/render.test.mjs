@@ -237,7 +237,7 @@ test('тексты: длинные абзацы по ширине, слова н
   assert.match(css, /\.dsh-team-notice\{[^}]*text-align:justify/, 'уведомление по ширине')
 })
 
-test('версия 1.2.0', () => {
+test('версия 1.3.0', () => {
   assert.match(PACKAGE.version, /^\d+\.\d+\.\d+$/)
-  assert.equal(PACKAGE.version, '1.2.0')
+  assert.equal(PACKAGE.version, '1.3.0')
 })

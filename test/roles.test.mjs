@@ -124,8 +124,10 @@ test('U3: buildRequest — этапы по порядку, роли с опис�
 test('порядок внутри этапа: параллельно и по очереди — разные строки', () => {
   const parallel = module.buildRequest({ task: 'x', roles: { tester: true, checker: true }, parallel: true })
   const sequential = module.buildRequest({ task: 'x', roles: { tester: true, checker: true }, parallel: false })
-  assert.ok(parallel.includes(`${t('planParallel')}: ${t('roleTester')}, ${t('roleChecker')}`))
-  assert.ok(sequential.includes(`${t('planSequential')}: ${t('roleTester')} → ${t('roleChecker')}`))
+  const tester = `${t('roleTester')} (${t('modelFast')})`
+  const checker = `${t('roleChecker')} (${t('modelStrong')})`
+  assert.ok(parallel.includes(`${t('planParallel')}: ${tester}, ${checker}`))
+  assert.ok(sequential.includes(`${t('planSequential')}: ${tester} → ${checker}`))
   assert.notEqual(parallel, sequential)
 })
 
@@ -175,4 +177,92 @@ test('UI ролей и порядка: 11 карточек, этапы в пан
   assert.match(css, /\.dsh-team-plan-step\{[^}]*display:flex/, 'шаг плана — строка')
   assert.match(css, /\.dsh-team-roles\{[^}]*repeat\(auto-fit, minmax\(min\(100%, 232px\), 1fr\)\)/, 'сетка ролей auto-fit')
   assert.match(css, /\.dsh-team-role\.is-selected\{[^}]*brand-primary/, 'выбранная роль подсвечена')
+})
+
+test('профили моделей ролей: modelTier strong/fast у каждой роли, формат roles не меняется', () => {
+  const expected = {
+    researcher: 'strong',
+    analyst: 'strong',
+    data: 'fast',
+    designer: 'strong',
+    doer: 'fast',
+    tester: 'fast',
+    checker: 'strong',
+    security: 'strong',
+    writer: 'fast',
+    release: 'fast',
+    integrator: 'strong',
+  }
+  assert.deepEqual(
+    plain(Object.fromEntries(module.ROLES.map((role) => [role.id, role.modelTier]))),
+    expected,
+    'у каждой роли осмысленный профиль модели',
+  )
+  for (const key of ['modelStrong', 'modelFast', 'modelTierHint', 'modelPlanNote']) {
+    assert.equal(typeof client.dictionary.ru[key], 'string', `ru ${key}`)
+    assert.equal(typeof client.dictionary.en[key], 'string', `en ${key}`)
+  }
+  assert.equal(client.dictionary.ru.modelStrong, 'Сильная модель')
+  assert.equal(client.dictionary.ru.modelFast, 'Быстрая модель')
+
+  const flags = module.normalizeRoles({ researcher: true, doer: true })
+  assert.deepEqual(plain(Object.keys(flags).sort()), plain(module.ROLES.map((role) => role.id).sort()), 'флаги ролей — только id ролей')
+  for (const value of Object.values(flags)) assert.equal(typeof value, 'boolean')
+})
+
+test('задание и Markdown: рекомендации моделей в строках этапов и отдельным абзацем (ru/en)', () => {
+  const check = (mod, dict) => {
+    const roles = { researcher: true, doer: true, checker: true }
+    const request = mod.buildRequest({ task: 'задача', roles, parallel: true })
+    assert.ok(request.includes(`${dict.roleResearcher} (${dict.modelStrong})`), 'роль с сильной моделью в строке этапа')
+    assert.ok(request.includes(`${dict.roleDoer} (${dict.modelFast})`), 'роль с быстрой моделью в строке этапа')
+    assert.ok(request.includes(dict.modelPlanNote), 'абзац-инструкция про модели в задании')
+    assert.ok(request.includes(dict.modelTierHint) === false, 'подсказка UI не попадает в задание')
+    const markdown = mod.buildMarkdown({ task: 'задача', roles })
+    assert.ok(markdown.includes(`${dict.roleResearcher} (${dict.modelStrong})`), 'Markdown: роль с профилем')
+    assert.ok(markdown.includes(`${dict.roleDoer} (${dict.modelFast})`), 'Markdown: роль с профилем')
+    assert.ok(markdown.includes(dict.modelPlanNote), 'Markdown: абзац-инструкция')
+    // Рекомендация — обычные plain-части, подстановки не задеты.
+    const lines = mod.composeRequest({ task: 'папка {workspace}', roles, values: { workspace: 'W' } })
+    const note = lines.find((parts) => parts.map((part) => part.text).join('') === dict.modelPlanNote)
+    assert.ok(note, 'строка-инструкция в composeRequest')
+    assert.ok(note.every((part) => part.kind === 'plain'), 'инструкция — plain-части')
+    const taskLine = lines.find((parts) => parts.map((part) => part.text).join('').startsWith(`${dict.taskLabel}: `))
+    assert.ok(taskLine.some((part) => part.kind === 'value' && part.text === 'W'), 'подстановка значений не сломана')
+  }
+  check(module, client.dictionary.ru)
+  const enClient = loadClient({}, { locale: 'en' })
+  check(enClient.module, enClient.dictionary.en)
+})
+
+test('UI ролей: бейдж «Сильная/Быстрая модель» с пояснением и профиль в чипах плана', () => {
+  const { page, css } = renderTeam(loadClient(), { tab: 'roles' })
+  const cards = findAll(page, (element) => /^dsh-team-role( |$)/.test(String(element.props.className ?? '')))
+  assert.equal(cards.length, module.ROLES.length)
+  for (const [index, card] of cards.entries()) {
+    const role = module.ROLES[index]
+    const badge = findAll(card, (element) => element.props['data-model-tier'] !== undefined && String(element.props.className ?? '').includes('dsh-team-role-tier'))[0]
+    assert.ok(badge, `${role.id}: бейдж модели`)
+    assert.equal(badge.props['data-model-tier'], role.modelTier)
+    assert.ok(textsOf(badge).join('').includes(t(role.modelTier === 'strong' ? 'modelStrong' : 'modelFast')), `${role.id}: подпись модели`)
+    assert.equal(badge.props.title, t('modelTierHint'), `${role.id}: title — это рекомендация, а не выбор модели`)
+  }
+  const chips = findAll(page, (element) => element.props.className === 'dsh-team-plan-chip')
+  assert.ok(chips.length >= 3)
+  for (const chip of chips) {
+    assert.ok(['strong', 'fast'].includes(chip.props['data-model-tier']), 'чип плана знает профиль')
+    assert.ok(textsOf(chip).join('').includes('(') === false, 'профиль в чипе через разделитель, не скобки')
+    assert.ok(textsOf(chip).join('').includes(' · '), 'в чипе есть подпись модели')
+    assert.equal(chip.props.title, t('modelTierHint'))
+  }
+  assert.match(css, /\.dsh-team-role-tier\{/, 'стиль бейджа')
+  assert.match(css, /\.dsh-team-role-tier\.is-strong\{[^}]*brand-primary/, 'сильная модель подсвечена темой')
+
+  // Подсказка вкладки объясняет, что это рекомендация, а не переключение модели.
+  const hint = findAll(page, (element) => element.props.className === 'dsh-team-hint is-plain')[0]
+  assert.ok(textsOf(hint).join('').includes('не переключение модели'))
+  // В предпросмотре задания видна инструкция про модели.
+  const preview = renderTeam(loadClient(), { task: 'задача', roles: { researcher: true, doer: true } })
+  const pre = findAll(preview.page, (element) => element.props.className === 'dsh-team-pre')[0]
+  assert.ok(textsOf(pre).join('').includes(t('modelPlanNote')), 'инструкция про модели в предпросмотре')
 })

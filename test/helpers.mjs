@@ -55,6 +55,7 @@ export function loadClient(seed = {}, options = {}) {
   const setters = []
   let stateIndex = 0
   const clipboard = []
+  const effects = []
   const React = {
     createElement(type, props, ...children) {
       return {
@@ -76,7 +77,9 @@ export function loadClient(seed = {}, options = {}) {
       setters[index].called = false
       return [value, setters[index]]
     },
-    useEffect() {},
+    useEffect(fn) {
+      if (options.effects === true && typeof fn === 'function') effects.push(fn)
+    },
   }
   const navigatorStub = {
     clipboard: {
@@ -109,6 +112,9 @@ export function loadClient(seed = {}, options = {}) {
       bind() {
         return (key) => dictionaries[0]?.ru?.[key] ?? `t:${key}`
       },
+      getLocale() {
+        return { active: options.locale ?? 'ru' }
+      },
     },
     slots: {
       inject(name, callback) {
@@ -130,6 +136,13 @@ export function loadClient(seed = {}, options = {}) {
     slots,
     setters,
     clipboard,
+    effects,
+    /** Выполнить накопленные useEffect (для проверки авто-переходов истории). */
+    runEffects() {
+      const list = effects.splice(0, effects.length)
+      for (const fn of list) fn()
+      return list.length
+    },
     storage,
     dictionaries,
     dictionary: dictionaries[0] ?? { en: {}, ru: {} },

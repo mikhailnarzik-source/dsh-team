@@ -167,3 +167,113 @@ test('пустая история — состояние с иконкой и п
   assert.equal(textsOf(icon).join(''), '🕘')
   assert.ok(textsOf(empty).join(' ').includes(t('historyEmpty')))
 })
+
+/* --- Живые статусы по списку сессий ------------------------------------- */
+
+const LIVE_LIST = {
+  ids: ['s-run', 's-idle', 's-unknown'],
+  byId: {
+    's-run': { id: 's-run', running: true, agentAvailable: true, updatedAt: 500 },
+    's-idle': { id: 's-idle', running: false, agentAvailable: true, updatedAt: 400 },
+    's-unknown': { id: 's-unknown', running: false, agentAvailable: false },
+  },
+}
+
+function liveProps(list) {
+  return { useSessions: (selector) => selector(list) }
+}
+
+function liveEntry(task, status, sessionId) {
+  const entry = historyEntry(task, status, '2026-12-07T09:20:00.000Z')
+  if (sessionId !== undefined) entry.sessionId = sessionId
+  return entry
+}
+
+test('живой статус: running / idle / unknown и ничего без sessionId', () => {
+  assert.equal(module.liveStatus(LIVE_LIST, 's-run'), 'running')
+  assert.equal(module.liveStatus(LIVE_LIST, 's-idle'), 'idle')
+  assert.equal(module.liveStatus(LIVE_LIST, 's-unknown'), 'unknown', 'агент недоступен — нет данных о ходе')
+  assert.equal(module.liveStatus(LIVE_LIST, 'missing'), 'unknown', 'неизвестная сессия не ломает рендер')
+  assert.equal(module.liveStatus(null, 's-run'), 'unknown', 'без списка сессий — нет данных')
+  assert.equal(module.liveStatus(LIVE_LIST, undefined), null, 'без sessionId живого статуса нет')
+  assert.equal(module.liveStatus(LIVE_LIST, ''), null)
+})
+
+test('авто-переход sent → work только для выполняющейся сессии; done и без сессии не трогаем', () => {
+  const entries = [
+    liveEntry('отправлено, сессия идёт', 'sent', 's-run'),
+    liveEntry('отправлено, сессия простаивает', 'sent', 's-idle'),
+    liveEntry('отправлено, сессия неизвестна', 'sent', 's-unknown'),
+    liveEntry('отправлено, сессии нет', 'sent'),
+    liveEntry('уже в работе', 'work', 's-run'),
+    liveEntry('готово, сессия идёт', 'done', 's-run'),
+  ]
+  const next = module.promoteRunningHistory(entries, LIVE_LIST)
+  assert.deepEqual(plain(next.map((entry) => entry.status)), ['work', 'sent', 'sent', 'sent', 'work', 'done'])
+  assert.equal(next[0].sessionId, 's-run', 'sessionId сохранён')
+  assert.equal(module.promoteRunningHistory(next, LIVE_LIST), next, 'повторный вызов ничего не меняет')
+  assert.equal(module.promoteRunningHistory(entries, null), entries, 'без списка сессий история не меняется')
+  assert.equal(module.countRunning(entries, LIVE_LIST), 3, 'счётчик считает все выполняющиеся записи')
+})
+
+test('история: live-чип на карточке, счётчик и отсутствие чипа без sessionId', () => {
+  const ui = loadClient()
+  const history = [
+    liveEntry('идёт', 'sent', 's-run'),
+    liveEntry('простаивает', 'work', 's-idle'),
+    liveEntry('нет данных', 'done', 's-unknown'),
+    liveEntry('без сессии', 'done'),
+  ]
+  const { page, css } = renderTeam(ui, { tab: 'history', history }, liveProps(LIVE_LIST))
+  const chips = findAll(page, (element) => String(element.props.className ?? '').split(' ').includes('dsh-team-board-live'))
+  assert.deepEqual(chips.map((chip) => chip.props['data-live']), ['running', 'idle', 'unknown'], 'чип на каждой записи с сессией')
+  assert.equal(chips[0].props.className, 'dsh-team-board-live is-running')
+  assert.ok(textsOf(chips[0]).join('').includes(t('liveRunning')), 'текст «Сейчас в работе»')
+  assert.ok(textsOf(chips[1]).join('').includes(t('liveIdle')), 'текст «Сейчас не выполняется»')
+  assert.ok(textsOf(chips[2]).join('').includes(t('liveUnknown')), 'текст «Нет данных о ходе»')
+  for (const chip of chips) {
+    assert.ok(String(chip.props['aria-label']).includes(t('liveLabel')), 'aria-label живого статуса')
+    assert.ok(String(chip.props.title).includes(t('liveHint')), 'title поясняет источник')
+  }
+  const noSessionRow = findAll(page, (element) => element.props.className === 'dsh-team-board-row')
+    .find((row) => textsOf(row).join(' ').includes('без сессии'))
+  assert.equal(findAll(noSessionRow, (element) => element.props['data-live'] !== undefined).length, 0, 'без sessionId чипа нет')
+  const summary = findAll(page, (element) => element.props.className === 'dsh-team-live-summary')[0]
+  assert.equal(summary.props['data-live-count'], 1)
+  assert.equal(textsOf(summary).join(''), `${t('liveRunning')}: 1`)
+  const badge = findAll(page, (element) => element.props.className === 'dsh-team-tab-live')[0]
+  assert.equal(textsOf(badge).join(''), '1', 'счётчик в заголовке вкладки «История»')
+  assert.ok(css.includes('@keyframes dsh-team-live-pulse'), 'пульс активной точки')
+  assert.match(css, /prefers-reduced-motion:reduce/, 'анимация отключается при reduced motion')
+})
+
+test('эффект: running переводит sent → work и сохраняет историю; без running статус прежний', () => {
+  const stored = [
+    liveEntry('отправлено, идёт', 'sent', 's-run'),
+    liveEntry('отправлено, без сессии', 'sent'),
+    liveEntry('готово, идёт', 'done', 's-run'),
+  ]
+  const ui = loadClient({ 'dsh-team:history': stored }, { effects: true })
+  renderTeam(ui, { tab: 'history' }, liveProps(LIVE_LIST))
+  assert.equal(ui.runEffects(), 1, 'эффект авто-перехода выполнен')
+  const next = ui.setters[11].value
+  assert.deepEqual(plain(next.map((entry) => entry.status)), ['work', 'sent', 'done'], 'sent → work, done и без сессии не тронуты')
+  const saved = JSON.parse(ui.storage.raw('dsh-team:history'))
+  assert.deepEqual(saved.map((entry) => entry.status), ['work', 'sent', 'done'], 'переход сохранён в localStorage')
+  assert.equal(module.promoteRunningHistory(next, LIVE_LIST), next, 'повторный эффект не создаёт новых обновлений')
+
+  // Ход закончился: running true → false. В done не переводим.
+  const finished = { ids: ['s-run'], byId: { 's-run': { id: 's-run', running: false, agentAvailable: true } } }
+  const ui2 = loadClient({ 'dsh-team:history': [liveEntry('было в работе', 'work', 's-run')] }, { effects: true })
+  renderTeam(ui2, { tab: 'history' }, liveProps(finished))
+  assert.equal(ui2.runEffects(), 1)
+  assert.equal(ui2.setters[11].called, false, 'окончание хода не меняет ручную отметку')
+  assert.equal(JSON.parse(ui2.storage.raw('dsh-team:history'))[0].status, 'work', 'запись осталась «В работе»')
+
+  // Без useSessions поведение прежнее: эффект ничего не пишет.
+  const ui3 = loadClient({ 'dsh-team:history': [liveEntry('без хука', 'sent', 's-run')] }, { effects: true })
+  renderTeam(ui3, { tab: 'history' })
+  ui3.runEffects()
+  assert.equal(ui3.setters[11].called, false)
+  assert.equal(JSON.parse(ui3.storage.raw('dsh-team:history'))[0].status, 'sent', 'без списка сессий история не переписывается')
+})

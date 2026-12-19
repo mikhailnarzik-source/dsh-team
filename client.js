@@ -105,8 +105,8 @@ window.__ModuleLoader__.load({
         'Так задание увидит агент. Подставленные значения подсвечены, пустые остались как {workspace}.',
       ],
       rolesTabHint: [
-        'Tick the helpers you need. A tick means the role goes into the request. The template already marked suitable roles — remove extras or add missing ones. Each card says what the role does and what it returns.',
-        'Отметьте нужных помощников. Галочка — роль попадёт в задание. Шаблон уже отметил подходящих — уберите лишних или добавьте недостающих. На каждой карточке написано, что роль делает и что вернёт.',
+        'Tick the helpers you need. A tick means the role goes into the request. The template already marked suitable roles — remove extras or add missing ones. Each card says what the role does, what it returns and which model profile is recommended for it (a recommendation in the request text, not a model switch).',
+        'Отметьте нужных помощников. Галочка — роль попадёт в задание. Шаблон уже отметил подходящих — уберите лишних или добавьте недостающих. На каждой карточке написано, что роль делает, что вернёт и какой профиль модели ей рекомендован (рекомендация в тексте задания, а не переключение модели).',
       ],
       parallelHint: [
         'On — roles of one stage work at the same time (faster). Off — strictly one after another. Stages always go in order regardless.',
@@ -119,10 +119,29 @@ window.__ModuleLoader__.load({
       saveNeedsTask: ['There is no task yet. Describe it on the “Build a request” tab first.', 'Задачи пока нет. Сначала опишите её на вкладке «Собрать задание».'],
       myTemplatesIntro: ['Your templates are stored in this browser. Press ↗ to put a template into the task.', 'Ваши шаблоны хранятся в этом браузере. Нажмите ↗, чтобы подставить шаблон в задание.'],
       historyTabHint: [
-        'This is your manual board. Copying adds the task to “Sent”; sending to a session adds it to “In progress”. The → and ✓ buttons move your mark — they are only for you.',
-        'Это ваша ручная доска. Копирование добавляет задание в «Отправлено», отправка в сессию — в «В работе». Кнопки → и ✓ двигают отметку — она только для вас.',
+        'This is your manual board. Copying adds the task to “Sent”; sending to a session adds it to “In progress”. The → and ✓ buttons move your mark — they are only for you. For entries with a session, a live chip shows whether that session is running now, according to this window’s session list; a running session moves a “Sent” entry to “In progress” but never to “Done”.',
+        'Это ваша ручная доска. Копирование добавляет задание в «Отправлено», отправка в сессию — в «В работе». Кнопки → и ✓ двигают отметку — она только для вас. У записей с сессией живой чип показывает, выполняется ли она сейчас, по списку сессий этого окна; выполняющаяся сессия переводит «Отправлено» в «В работе», но никогда — в «Готово».',
       ],
       entrySession: ['Session: {title}', 'Сессия: {title}'],
+      liveRunning: ['Running now', 'Сейчас в работе'],
+      liveIdle: ['Not running now', 'Сейчас не выполняется'],
+      liveUnknown: ['No progress data', 'Нет данных о ходе'],
+      liveLabel: ['Live session status', 'Живой статус сессии'],
+      liveHint: [
+        'Taken from the session list of this window; the manual board mark is shown separately.',
+        'По списку сессий этого окна; ручная отметка на доске показывается отдельно.',
+      ],
+      liveRunningCount: ['Running now: {count}', 'Сейчас в работе: {count}'],
+      modelStrong: ['Strong model', 'Сильная модель'],
+      modelFast: ['Fast model', 'Быстрая модель'],
+      modelTierHint: [
+        'Recommendation for the request text only: the plugin does not switch the model of a session. If model choice is unavailable, work on the current model and note it in the report.',
+        'Рекомендация только для текста задания: плагин не переключает модель сессии. Если выбор модели недоступен, работайте на текущей модели и отметьте это в отчёте.',
+      ],
+      modelPlanNote: [
+        'Role models: for “Strong model” roles pick the most capable model available; for “Fast model” roles pick a fast, economical one. If model choice is unavailable, work on the current model and note it in the report.',
+        'Модели ролей: для ролей «Сильная модель» выбирай самую мощную доступную модель, для «Быстрая модель» — быструю/экономную. Если выбор модели недоступен, работай на текущей модели и отметь это в отчёте.',
+      ],
       refresh: ['Refresh', 'Обновить'],
       chipParallel: ['In parallel', 'Параллельно'],
       chipSequential: ['One by one', 'По очереди'],
@@ -507,17 +526,17 @@ window.__ModuleLoader__.load({
      * этапом: роли одного этапа — параллельные ветви, этапы идут по порядку.
      */
     const ROLES = [
-      { id: 'researcher', icon: '🔎', stage: 'analyze', labelKey: 'roleResearcher', doesKey: 'roleResearcherDoes', returnsKey: 'roleResearcherReturns' },
-      { id: 'analyst', icon: '🧠', stage: 'analyze', labelKey: 'roleAnalyst', doesKey: 'roleAnalystDoes', returnsKey: 'roleAnalystReturns' },
-      { id: 'data', icon: '🗄️', stage: 'analyze', labelKey: 'roleData', doesKey: 'roleDataDoes', returnsKey: 'roleDataReturns' },
-      { id: 'designer', icon: '📐', stage: 'design', labelKey: 'roleDesigner', doesKey: 'roleDesignerDoes', returnsKey: 'roleDesignerReturns' },
-      { id: 'doer', icon: '🛠️', stage: 'implement', labelKey: 'roleDoer', doesKey: 'roleDoerDoes', returnsKey: 'roleDoerReturns' },
-      { id: 'tester', icon: '🧪', stage: 'verify', labelKey: 'roleTester', doesKey: 'roleTesterDoes', returnsKey: 'roleTesterReturns' },
-      { id: 'checker', icon: '✅', stage: 'verify', labelKey: 'roleChecker', doesKey: 'roleCheckerDoes', returnsKey: 'roleCheckerReturns' },
-      { id: 'security', icon: '🛡️', stage: 'verify', labelKey: 'roleSecurity', doesKey: 'roleSecurityDoes', returnsKey: 'roleSecurityReturns' },
-      { id: 'writer', icon: '📝', stage: 'deliver', labelKey: 'roleWriter', doesKey: 'roleWriterDoes', returnsKey: 'roleWriterReturns' },
-      { id: 'release', icon: '📦', stage: 'deliver', labelKey: 'roleRelease', doesKey: 'roleReleaseDoes', returnsKey: 'roleReleaseReturns' },
-      { id: 'integrator', icon: '🧩', stage: 'summary', labelKey: 'roleIntegrator', doesKey: 'roleIntegratorDoes', returnsKey: 'roleIntegratorReturns' },
+      { id: 'researcher', icon: '🔎', stage: 'analyze', modelTier: 'strong', labelKey: 'roleResearcher', doesKey: 'roleResearcherDoes', returnsKey: 'roleResearcherReturns' },
+      { id: 'analyst', icon: '🧠', stage: 'analyze', modelTier: 'strong', labelKey: 'roleAnalyst', doesKey: 'roleAnalystDoes', returnsKey: 'roleAnalystReturns' },
+      { id: 'data', icon: '🗄️', stage: 'analyze', modelTier: 'fast', labelKey: 'roleData', doesKey: 'roleDataDoes', returnsKey: 'roleDataReturns' },
+      { id: 'designer', icon: '📐', stage: 'design', modelTier: 'strong', labelKey: 'roleDesigner', doesKey: 'roleDesignerDoes', returnsKey: 'roleDesignerReturns' },
+      { id: 'doer', icon: '🛠️', stage: 'implement', modelTier: 'fast', labelKey: 'roleDoer', doesKey: 'roleDoerDoes', returnsKey: 'roleDoerReturns' },
+      { id: 'tester', icon: '🧪', stage: 'verify', modelTier: 'fast', labelKey: 'roleTester', doesKey: 'roleTesterDoes', returnsKey: 'roleTesterReturns' },
+      { id: 'checker', icon: '✅', stage: 'verify', modelTier: 'strong', labelKey: 'roleChecker', doesKey: 'roleCheckerDoes', returnsKey: 'roleCheckerReturns' },
+      { id: 'security', icon: '🛡️', stage: 'verify', modelTier: 'strong', labelKey: 'roleSecurity', doesKey: 'roleSecurityDoes', returnsKey: 'roleSecurityReturns' },
+      { id: 'writer', icon: '📝', stage: 'deliver', modelTier: 'fast', labelKey: 'roleWriter', doesKey: 'roleWriterDoes', returnsKey: 'roleWriterReturns' },
+      { id: 'release', icon: '📦', stage: 'deliver', modelTier: 'fast', labelKey: 'roleRelease', doesKey: 'roleReleaseDoes', returnsKey: 'roleReleaseReturns' },
+      { id: 'integrator', icon: '🧩', stage: 'summary', modelTier: 'strong', labelKey: 'roleIntegrator', doesKey: 'roleIntegratorDoes', returnsKey: 'roleIntegratorReturns' },
     ]
     const ROLE_BY_ID = new Map(ROLES.map((role) => [role.id, role]))
     const DEFAULT_ROLES = { researcher: true, doer: true, checker: true }
@@ -1094,13 +1113,14 @@ window.__ModuleLoader__.load({
         const names = plan.map((group) => t(group.stage.labelKey))
         lines.push(plain(`${t('planLabel')}: ${names.join(' → ')}`))
         plan.forEach((group, index) => {
-          const roleNames = group.roles.map((role) => t(role.labelKey))
+          const roleNames = group.roles.map((role) => roleWithTier(role, t))
           let detail
           if (roleNames.length === 1) detail = roleNames[0]
           else if (parallel) detail = `${t('planParallel')}: ${roleNames.join(', ')}`
           else detail = `${t('planSequential')}: ${roleNames.join(' → ')}`
           lines.push(plain(`${index + 1}. ${t(group.stage.labelKey)} — ${detail}`))
         })
+        if (chosen.length > 0) lines.push(plain(t('modelPlanNote')))
       }
       lines.push(plain(''))
 
@@ -1156,9 +1176,13 @@ window.__ModuleLoader__.load({
       if (plan.length === 0) lines.push(t('planEmpty'))
       else {
         plan.forEach((group, index) => {
-          const roleNames = group.roles.map((role) => t(role.labelKey))
+          const roleNames = group.roles.map((role) => roleWithTier(role, t))
           lines.push(`${index + 1}. **${t(group.stage.labelKey)}** — ${roleNames.join(', ')}`)
         })
+      }
+      if (chosen.length > 0) {
+        lines.push('')
+        lines.push(t('modelPlanNote'))
       }
       lines.push('')
       lines.push(`## ${t('rolesLabel')}`)
@@ -1302,6 +1326,59 @@ window.__ModuleLoader__.load({
     function advanceStatus(status) {
       const known = STATUS_BY_ID.get(normalizeStatus(status))
       return known === undefined ? null : known.next
+    }
+
+    /** Ключ подписи профиля модели роли: strong → «Сильная модель», иначе быстрая. */
+    function modelTierKey(tier) {
+      return tier === 'strong' ? 'modelStrong' : 'modelFast'
+    }
+
+    /** Подпись роли с рекомендацией модели: «Исследователь (Сильная модель)». */
+    function roleWithTier(role, t) {
+      return `${t(role.labelKey)} (${t(modelTierKey(role.modelTier))})`
+    }
+
+    /**
+     * Живое состояние записи истории по списку сессий этого окна.
+     * null — у записи нет sessionId (живой статус не показывается);
+     * 'running' — сессия выполняется; 'idle' — агент доступен и не выполняется;
+     * 'unknown' — сессии нет в списке или о ней нет данных о ходе.
+     */
+    function liveStatus(sessionList, sessionId) {
+      if (typeof sessionId !== 'string' || sessionId === '') return null
+      const byId = sessionList !== null && typeof sessionList === 'object' ? sessionList.byId : null
+      if (byId === null || typeof byId !== 'object') return 'unknown'
+      if (!Object.prototype.hasOwnProperty.call(byId, sessionId)) return 'unknown'
+      const row = byId[sessionId]
+      if (row === null || typeof row !== 'object') return 'unknown'
+      if (row.running === true) return 'running'
+      if (row.running === false && row.agentAvailable === true) return 'idle'
+      return 'unknown'
+    }
+
+    /**
+     * Авто-переход sent → work для записей с sessionId, чья сессия сейчас
+     * выполняется. Возвращает тот же массив, если менять нечего (эффект не
+     * зацикливается); done и записи без сессии не трогает. В done не переводит.
+     */
+    function promoteRunningHistory(entries, sessionList) {
+      if (!Array.isArray(entries)) return entries
+      if (sessionList === null || sessionList === undefined) return entries
+      let changed = false
+      const next = entries.map((entry) => {
+        if (entry === null || typeof entry !== 'object') return entry
+        if (normalizeStatus(entry.status) !== 'sent') return entry
+        if (liveStatus(sessionList, entry.sessionId) !== 'running') return entry
+        changed = true
+        return { ...entry, status: 'work' }
+      })
+      return changed ? next : entries
+    }
+
+    /** Сколько записей истории сейчас выполняются (для счётчика). */
+    function countRunning(entries, sessionList) {
+      if (!Array.isArray(entries)) return 0
+      return entries.filter((entry) => entry !== null && typeof entry === 'object' && liveStatus(sessionList, entry.sessionId) === 'running').length
     }
 
     /* --- Свои шаблоны и их JSON ------------------------------------------ */
@@ -1576,11 +1653,13 @@ window.__ModuleLoader__.load({
 .dsh-team-role:hover{border-color:var(--dsw-alias-border-l3)}
 .dsh-team-role:focus-within{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .dsh-team-role.is-selected{border-color:color-mix(in srgb, var(--dsw-alias-brand-primary) 52%, transparent);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent)}
-.dsh-team-role-head{display:flex;align-items:center;gap:8px;min-width:0}
+.dsh-team-role-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .dsh-team-role-check{flex:0 0 auto;width:16px;height:16px;margin:0;accent-color:var(--dsw-alias-brand-primary);cursor:pointer}
 .dsh-team-role-icon{flex:0 0 auto;font-size:14px;line-height:1}
 .dsh-team-role-name{margin:0;min-width:0;font-size:13px;font-weight:600;line-height:18px;overflow-wrap:normal;word-break:normal}
 .dsh-team-role-stage{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);font-size:10.5px;font-weight:600;line-height:1;color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.dsh-team-role-tier{flex:0 0 auto;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:7px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);font-size:10px;font-weight:600;line-height:1;color:var(--dsw-alias-label-secondary);white-space:nowrap;cursor:help}
+.dsh-team-role-tier.is-strong{color:var(--dsw-alias-brand-primary);border-color:color-mix(in srgb, var(--dsw-alias-brand-primary) 38%, transparent);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent)}
 .dsh-team-role-does,.dsh-team-role-returns{margin:0;font-size:11.5px;line-height:16px;color:var(--dsw-alias-label-secondary);text-align:justify;hyphens:auto;text-justify:inter-word;overflow-wrap:anywhere}
 .dsh-team-role-returns{color:var(--dsw-alias-label-primary)}
 .dsh-team-role-label{font-weight:600;color:var(--dsw-alias-label-secondary)}
@@ -1667,10 +1746,20 @@ window.__ModuleLoader__.load({
 .dsh-team-sent{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border-radius:10px;border:1px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 45%, transparent);background:color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent);font-size:12px;line-height:17px}
 .dsh-team-sent-text{flex:1 1 180px;min-width:0;font-weight:600}
 .dsh-team-board-session{margin:0;font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsh-team-board-live{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:2px 7px;border-radius:7px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);font-size:10.5px;font-weight:600;line-height:14px;color:var(--dsw-alias-label-secondary)}
+.dsh-team-board-live-dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:currentColor}
+.dsh-team-board-live.is-running{color:var(--dsw-alias-brand-primary);border-color:color-mix(in srgb, var(--dsw-alias-brand-primary) 42%, transparent);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent)}
+.dsh-team-board-live.is-running .dsh-team-board-live-dot{background:var(--dsw-alias-brand-primary);animation:dsh-team-live-pulse 1.6s ease-in-out infinite}
+.dsh-team-board-live.is-unknown{border-style:dashed}
+.dsh-team-live-summary{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 9px;border-radius:9px;border:1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 36%, transparent);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 9%, transparent);color:var(--dsw-alias-brand-primary);font-size:11.5px;font-weight:600;line-height:16px}
+.dsh-team-live-summary-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-brand-primary);animation:dsh-team-live-pulse 1.6s ease-in-out infinite}
+.dsh-team-tab-live{margin-left:6px;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:7px;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);font-size:10.5px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+@keyframes dsh-team-live-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent);opacity:1}50%{box-shadow:0 0 0 4px transparent;opacity:.55}}
 .dsh-team-value-hint{font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
 @media (max-width:900px){.dsh-team-layout{grid-template-columns:minmax(0, 1fr)}.dsh-team-side{flex-direction:row;flex-wrap:wrap;align-items:stretch}.dsh-team-side>*{flex:1 1 300px}}
 @media (max-width:640px){.dsh-team-page{padding:18px 16px !important;padding-bottom:24px !important}.dsh-team-head-actions{margin-left:0;width:100%;justify-content:flex-start}.dsh-team-btn{max-width:100%}.dsh-team-side{flex-direction:column;flex-wrap:nowrap}.dsh-team-side>*{flex:1 1 auto}.dsh-team-values{grid-template-columns:minmax(0, 1fr)}.dsh-team-board{grid-template-columns:minmax(0, 1fr)}.dsh-team-card{padding:14px}.dsh-team-templates{grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr))}}
 @media (max-width:480px){.dsh-team-page{padding:14px 12px !important;padding-bottom:20px !important}.dsh-team-head{gap:10px}.dsh-team-head-icon{width:44px;height:44px;border-radius:12px;font-size:20px}.dsh-team-head-title{font-size:18px;line-height:24px}.dsh-team-head-actions{gap:8px}.dsh-team-btn{width:100%;max-width:100%}.dsh-team-card .dsh-team-row .dsh-team-btn{flex:1 1 100%}.dsh-team-icon-btn{width:32px}.dsh-team-roles{grid-template-columns:minmax(0, 1fr)}.dsh-team-checklist{grid-template-columns:minmax(0, 1fr)}.dsh-team-value-date{width:100%}.dsh-team-value-date-text{width:100%;justify-content:center}.dsh-team-catalog{max-height:300px}.dsh-team-tab{flex:1 1 100%;justify-content:flex-start}.dsh-team-templates{grid-template-columns:minmax(0, 1fr)}}
+@media (prefers-reduced-motion:reduce){.dsh-team-board-live.is-running .dsh-team-board-live-dot,.dsh-team-live-summary-dot{animation:none}}
 `
 
     /* --- Компоненты страницы --------------------------------------------- */
@@ -1757,6 +1846,15 @@ window.__ModuleLoader__.load({
           }),
           h('span', { className: 'dsh-team-role-icon', 'aria-hidden': 'true' }, role.icon),
           h('span', { className: 'dsh-team-role-name' }, t(role.labelKey)),
+          h(
+            'span',
+            {
+              className: role.modelTier === 'strong' ? 'dsh-team-role-tier is-strong' : 'dsh-team-role-tier',
+              'data-model-tier': role.modelTier,
+              title: t('modelTierHint'),
+            },
+            t(modelTierKey(role.modelTier)),
+          ),
           h('span', { className: 'dsh-team-role-stage' }, stageLabel(role.stage, t)),
         ),
         h('p', { className: 'dsh-team-role-does' }, t(role.doesKey)),
@@ -1832,7 +1930,7 @@ window.__ModuleLoader__.load({
     }
 
     /** Колонка доски истории: статус, счётчик и записи. */
-    function HistoryColumn({ group, t, onRepeat, onAdvance, onOpen }) {
+    function HistoryColumn({ group, t, onRepeat, onAdvance, onOpen, sessionList }) {
       return h(
         'div',
         { className: 'dsh-team-board-col', 'data-status': group.status.id },
@@ -1850,6 +1948,8 @@ window.__ModuleLoader__.load({
               ...group.entries.map((entry, index) => {
                 const brief = String(entry.task ?? '').trim().replace(/\s+/g, ' ');
                 const taskBrief = brief.length > 80 ? `${brief.slice(0, 79)}…` : brief;
+                const live = liveStatus(sessionList, entry.sessionId)
+                const liveKey = live === 'running' ? 'liveRunning' : live === 'idle' ? 'liveIdle' : 'liveUnknown'
                 return h(
                   'li',
                   { key: `${entry.at}-${index}`, className: 'dsh-team-board-row' },
@@ -1899,6 +1999,19 @@ window.__ModuleLoader__.load({
                       ),
                     ),
                   ),
+                  live === null
+                    ? null
+                    : h(
+                        'span',
+                        {
+                          className: `dsh-team-board-live is-${live}`,
+                          'data-live': live,
+                          'aria-label': `${t('liveLabel')}: ${t(liveKey)}`,
+                          title: `${t(liveKey)} — ${t('liveHint')}`,
+                        },
+                        h('span', { className: 'dsh-team-board-live-dot', 'aria-hidden': 'true' }),
+                        t(liveKey),
+                      ),
                   typeof entry.sessionTitle === 'string' && entry.sessionTitle !== ''
                     ? h(
                         'p',
@@ -1975,6 +2088,18 @@ window.__ModuleLoader__.load({
       // Стандартный хук слота DSH со списком сессий. В стенде и без хоста
       // сессий его нет — страница остаётся рабочей в режиме «скопировать».
       const sessionList = typeof props?.useSessions === 'function' ? props.useSessions((state) => state) : null
+
+      // Живые статусы: ручная отметка sent → work, пока сессия выполняется.
+      // В done автоматически не переводим. Подмена массива та же, если менять
+      // нечего, — эффект не вызывает лишних обновлений.
+      React.useEffect(() => {
+        if (sessionList === null || sessionList === undefined) return
+        const promoted = promoteRunningHistory(history, sessionList)
+        if (promoted === history) return
+        setHistory(promoted)
+        writeHistory(promoted)
+      }, [history, sessionList])
+      const runningCount = countRunning(history, sessionList)
 
       const hasTask = task.trim() !== ''
       const prepared = hasTask ? buildRequest({ task, roles, parallel, checklist, values }) : ''
@@ -2576,7 +2701,16 @@ window.__ModuleLoader__.load({
                         'span',
                         { className: 'dsh-team-plan-roles' },
                         ...group.roles.map((role) =>
-                          h('span', { key: role.id, className: 'dsh-team-plan-chip' }, t(role.labelKey)),
+                          h(
+                            'span',
+                            {
+                              key: role.id,
+                              className: 'dsh-team-plan-chip',
+                              'data-model-tier': role.modelTier,
+                              title: t('modelTierHint'),
+                            },
+                            `${t(role.labelKey)} · ${t(modelTierKey(role.modelTier))}`,
+                          ),
                         ),
                         group.roles.length > 1
                           ? h(
@@ -2742,6 +2876,18 @@ window.__ModuleLoader__.load({
           Card,
           { key: 'history', title: t('historyLabel'), count: history.length, titleAttr: t('titleHistory') },
           h('p', { className: 'dsh-team-hint is-plain' }, t('historyTabHint')),
+          runningCount > 0
+            ? h(
+                'p',
+                {
+                  className: 'dsh-team-live-summary',
+                  'data-live-count': runningCount,
+                  title: t('liveHint'),
+                },
+                h('span', { className: 'dsh-team-live-summary-dot', 'aria-hidden': 'true' }),
+                formatText(t('liveRunningCount'), { count: runningCount }),
+              )
+            : null,
           history.length === 0
             ? h(
                 'div',
@@ -2760,6 +2906,7 @@ window.__ModuleLoader__.load({
                     onRepeat: repeatEntry,
                     onAdvance: advanceEntry,
                     onOpen: (entry) => openSession(entry.sessionId),
+                    sessionList,
                   }),
                 ),
               ),
@@ -2820,6 +2967,18 @@ window.__ModuleLoader__.load({
                 onClick: () => switchTab(item.id),
               },
               t(item.labelKey),
+              item.id === 'history' && runningCount > 0
+                ? h(
+                    'span',
+                    {
+                      className: 'dsh-team-tab-live',
+                      'data-live': 'running',
+                      title: formatText(t('liveRunningCount'), { count: runningCount }),
+                      'aria-label': formatText(t('liveRunningCount'), { count: runningCount }),
+                    },
+                    String(runningCount),
+                  )
+                : null,
             ),
           ),
         ),
@@ -3002,6 +3161,11 @@ window.__ModuleLoader__.load({
     exports.placeholderValues = placeholderValues
     exports.buildHistoryEntry = buildHistoryEntry
     exports.advanceStatus = advanceStatus
+    exports.liveStatus = liveStatus
+    exports.promoteRunningHistory = promoteRunningHistory
+    exports.countRunning = countRunning
+    exports.modelTierKey = modelTierKey
+    exports.roleWithTier = roleWithTier
     exports.historyGroups = historyGroups
     exports.normalizeStatus = normalizeStatus
     exports.readHistory = readHistory
