@@ -26,7 +26,21 @@ window.__ModuleLoader__.load({
     const HISTORY_KEY = 'dsh-team:history'
     const TEMPLATES_KEY = 'dsh-team:templates'
     const CHECKLIST_KEY = 'dsh-team:checklist'
+    const ARCHIVE_KEY = 'dsh-team:history-archive'
+    const ROLE_MODELS_KEY = 'dsh-team:role-models'
+    const PRESETS_KEY = 'dsh-team:presets'
+    const SETTINGS_KEY = 'dsh-team:settings'
     const HISTORY_LIMIT = 20
+    const HISTORY_ARCHIVE_LIMIT = 20
+    const PRESET_LIMIT = 20
+    const PRESET_NAME_MAX = 80
+
+    // Подсказки для полей provider/model: это только datalist, вводить можно
+    // любое допустимое значение. Секреты сюда не попадают.
+    const PROVIDER_HINTS = ['deepseek', 'openai', 'anthropic', 'google', 'openrouter']
+    const MODEL_HINTS = ['deepseek-chat', 'deepseek-reasoner', 'gpt-4o', 'gpt-4o-mini', 'claude-sonnet-4', 'gemini-2.5-flash']
+    const MODEL_FIELD_LIMITS = { provider: 80, model: 120 }
+    const MODEL_FIELD_RE = /^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$/
 
     // Собственная панель плагина в левой панели: ключ main-панели и id строки
     // обязаны совпадать, иначе клик не найдёт страницу. id в состоянии
@@ -105,8 +119,8 @@ window.__ModuleLoader__.load({
         'Так задание увидит агент. Подставленные значения подсвечены, пустые остались как {workspace}.',
       ],
       rolesTabHint: [
-        'Tick the helpers you need. A tick means the role goes into the request. The template already marked suitable roles — remove extras or add missing ones. Each card says what the role does, what it returns and which model profile is recommended for it (a recommendation in the request text, not a model switch).',
-        'Отметьте нужных помощников. Галочка — роль попадёт в задание. Шаблон уже отметил подходящих — уберите лишних или добавьте недостающих. На каждой карточке написано, что роль делает, что вернёт и какой профиль модели ей рекомендован (рекомендация в тексте задания, а не переключение модели).',
+        'Tick the helpers you need. A tick means the role goes into the request. The template already marked suitable roles — remove extras or add missing ones. Each card says what the role does and what it returns. The model profile (strong/fast) is a recommendation; provider and model are optional and go into the request text — the plugin does not switch the core model, and the agent passes them to the subagent tool.',
+        'Отметьте нужных помощников. Галочка — роль попадёт в задание. Шаблон уже отметил подходящих — уберите лишних или добавьте недостающих. На каждой карточке написано, что роль делает и что вернёт. Профиль модели (сильная/быстрая), провайдер и модель — это рекомендация в тексте задания, а не переключение модели: плагин не переключает модель ядра, а агент передаёт provider/model инструменту subagent.',
       ],
       parallelHint: [
         'On — roles of one stage work at the same time (faster). Off — strictly one after another. Stages always go in order regardless.',
@@ -139,9 +153,56 @@ window.__ModuleLoader__.load({
         'Рекомендация только для текста задания: плагин не переключает модель сессии. Если выбор модели недоступен, работайте на текущей модели и отметьте это в отчёте.',
       ],
       modelPlanNote: [
-        'Role models: for “Strong model” roles pick the most capable model available; for “Fast model” roles pick a fast, economical one. If model choice is unavailable, work on the current model and note it in the report.',
-        'Модели ролей: для ролей «Сильная модель» выбирай самую мощную доступную модель, для «Быстрая модель» — быструю/экономную. Если выбор модели недоступен, работай на текущей модели и отметь это в отчёте.',
+        'Role models: if a role has a concrete provider/model below, use it; otherwise for “Strong model” roles pick the most capable model available and for “Fast model” roles a fast, economical one. If model choice is unavailable, work on the current model and note it in the report.',
+        'Модели ролей: если ниже для роли указаны конкретные provider/model, используй их; иначе для ролей «Сильная модель» выбирай самую мощную доступную модель, для «Быстрая модель» — быструю/экономную. Если выбор модели недоступен, работай на текущей модели и отметь это в отчёте.',
       ],
+      modelAssignmentsLabel: ['Role models (provider / model)', 'Модели ролей (provider / model)'],
+      modelUnset: ['not set', 'не задан'],
+      modelProfileLabel: ['profile', 'профиль'],
+      modelAssignmentNote: [
+        'How to launch: use the subagent tool and pass the provider and model from the list above as its provider and model parameters. The plugin itself does not launch helpers or switch the core model. If a listed provider/model is unavailable or not set, work on the current model and note it in the report.',
+        'Как запускать: вызывай инструмент subagent и передавай провайдера и модель из списка выше в его параметры provider и model. Сам плагин помощников не запускает и модель ядра не переключает. Если указанные provider/model не заданы или недоступны, работай на текущей модели и отметь это в отчёте.',
+      ],
+      roleProvider: ['Provider', 'Провайдер'],
+      roleModel: ['Model', 'Модель'],
+      roleProviderPlaceholder: ['for example: deepseek', 'например: deepseek'],
+      roleModelPlaceholder: ['for example: deepseek-chat', 'например: deepseek-chat'],
+      modelFieldHint: [
+        'Optional. Empty — use the model profile recommendation. Letters, digits and . _ : / @ + - only; no spaces or secrets.',
+        'Необязательно. Пусто — используется рекомендация профиля модели. Только латиница, цифры и . _ : / @ + -; без пробелов и секретов.',
+      ],
+      modelFieldInvalid: [
+        'Only letters, digits and . _ : / @ + - are allowed; no spaces.',
+        'Допустимы только латиница, цифры и . _ : / @ + -; без пробелов.',
+      ],
+      modelFieldLong: ['The value is too long.', 'Слишком длинное значение.'],
+      planCardTitle: ['Plan and confirmation', 'План и подтверждение'],
+      planSummaryEmpty: ['Describe the task — the plan summary will appear here.', 'Опишите задачу — здесь появится сводка плана.'],
+      planSummaryTask: ['Task: {task}', 'Задача: {task}'],
+      planSummaryOrder: ['Order: {order}', 'Порядок: {order}'],
+      planSummaryMode: ['Within a stage: {mode}', 'Внутри этапа: {mode}'],
+      planApprove: ['Confirm plan', 'Подтвердить план'],
+      planApprovedButton: ['Plan confirmed', 'План подтверждён'],
+      planApprovedShort: ['Confirmed', 'Подтверждён'],
+      planPendingShort: ['Not confirmed', 'Не подтверждён'],
+      planApproved: ['Plan confirmed — you can send the request. If you change the task, roles, template, values, checklist or models, confirm the plan again.', 'План подтверждён — задание можно отправлять. Если изменить задачу, роли, шаблон, значения, чек-лист или модели, план нужно подтвердить заново.'],
+      planApprovedAt: ['Plan confirmed at {time}', 'План подтверждён в {time}'],
+      planNotApproved: [
+        'The plan is not confirmed yet. Press “Confirm plan”, then “Send to session” becomes available.',
+        'План ещё не подтверждён. Нажмите «Подтвердить план» — после этого станет доступна кнопка «Отправить в сессию».',
+      ],
+      planNeedsTask: ['Describe the task first — then the plan can be confirmed.', 'Сначала опишите задачу — затем план можно подтвердить.'],
+      approvalOffHint: [
+        'Confirmation is turned off in the settings — the request can be sent right away.',
+        'Подтверждение выключено в настройках — задание можно отправлять сразу.',
+      ],
+      askApproval: ['Ask for confirmation before sending', 'Спрашивать подтверждение перед отправкой'],
+      askApprovalHint: [
+        'On by default. Off — “Send to session” is available immediately, without the plan confirmation step.',
+        'Включено по умолчанию. Выключено — «Отправить в сессию» доступна сразу, без шага подтверждения плана.',
+      ],
+      titleAskApproval: ['Save this setting in browser storage', 'Сохранить настройку в хранилище браузера'],
+      titlePlanApprove: ['Confirm the plan so the request can be sent', 'Подтвердить план, чтобы задание можно было отправить'],
       refresh: ['Refresh', 'Обновить'],
       chipParallel: ['In parallel', 'Параллельно'],
       chipSequential: ['One by one', 'По очереди'],
@@ -292,6 +353,53 @@ window.__ModuleLoader__.load({
       repeat: ['Repeat', 'Повторить'],
       historyRepeatTitle: ['Restore the task from history into the fields', 'Вернуть задание из истории в поля'],
       historyAdvanced: ['Stage updated.', 'Статус обновлён.'],
+      archiveToggle: ['Show archive ({count})', 'Показать архив ({count})'],
+      archiveToggleHint: [
+        'Turn on to archive board entries and see the archive. Archived entries are hidden from the board and can be restored.',
+        'Включите, чтобы архивировать записи доски и увидеть архив. Архивные записи скрыты с доски, их можно восстановить.',
+      ],
+      archiveLabel: ['Archive', 'Архив'],
+      archiveEmpty: ['The archive is empty.', 'Архив пуст.'],
+      archiveHint: [
+        'The board keeps 20 entries and the archive keeps 20 more. Old entries are dropped first.',
+        'На доске хранится 20 записей и ещё 20 — в архиве. Первыми удаляются самые старые.',
+      ],
+      archiveAction: ['Archive', 'В архив'],
+      titleArchive: ['Hide from the board and move to the archive', 'Скрыть с доски и перенести в архив'],
+      archiveRestore: ['Restore', 'Восстановить'],
+      titleArchiveRestore: ['Return the entry to the board', 'Вернуть запись на доску'],
+      archiveDone: ['Entry moved to the archive.', 'Запись перенесена в архив.'],
+      archiveRestored: ['Entry restored to the board.', 'Запись возвращена на доску.'],
+      presetsLabel: ['Team presets', 'Пресеты команды'],
+      presetsHint: [
+        'A preset saves the selected roles, the order mode (in parallel or one by one) and the provider/model of every role. It does not save the task text — use My templates for that.',
+        'Пресет сохраняет выбранные роли, режим порядка (параллельно или по очереди) и провайдера/модель каждой роли. Текст задачи он не сохраняет — для этого есть «Мои шаблоны».',
+      ],
+      presetNameLabel: ['Preset name', 'Название пресета'],
+      presetNamePlaceholder: ['For example: Review team', 'Например: Команда ревью'],
+      savePreset: ['Save preset', 'Сохранить пресет'],
+      presetSaved: ['Preset saved.', 'Пресет сохранён.'],
+      presetLoaded: ['Preset loaded into the form.', 'Пресет загружен в форму.'],
+      presetDeleted: ['Preset deleted.', 'Пресет удалён.'],
+      presetRenamed: ['Preset renamed.', 'Пресет переименован.'],
+      presetNameNeeded: ['Enter a preset name.', 'Введите название пресета.'],
+      presetsEmpty: [
+        'No presets yet. Set up roles, order and models — then save the preset here.',
+        'Пресетов пока нет. Настройте роли, порядок и модели — затем сохраните пресет здесь.',
+      ],
+      presetRolesCount: ['{count} roles', '{count} ролей'],
+      presetModelsCount: ['models: {count}', 'моделей: {count}'],
+      presetLoad: ['Load', 'Загрузить'],
+      presetRename: ['Rename', 'Переименовать'],
+      presetSaveName: ['Save', 'Сохранить'],
+      presetDeleteConfirm: ['Delete?', 'Удалить?'],
+      titlePresetLoad: ['Load this preset into roles, order and models', 'Загрузить пресет в роли, порядок и модели'],
+      titlePresetRename: ['Rename this preset', 'Переименовать пресет'],
+      titlePresetDelete: ['Delete this preset from browser storage', 'Удалить пресет из хранилища браузера'],
+      titlePresetConfirmDelete: ['Confirm deletion of this preset', 'Подтвердите удаление пресета'],
+      titleCancelRename: ['Cancel renaming', 'Отменить переименование'],
+      titlePresetName: ['The name of the preset in Team presets', 'Название пресета в «Пресетах команды»'],
+      titleSavePreset: ['Save the current roles, order and models as a preset', 'Сохранить текущие роли, порядок и модели как пресет'],
       titleRefresh: [
         'Re-read history, templates and marks from browser storage',
         'Перечитать историю, шаблоны и отметки из хранилища браузера',
@@ -1085,6 +1193,131 @@ window.__ModuleLoader__.load({
       })).filter((group) => group.roles.length > 0)
     }
 
+    /* --- Провайдер и модель роли: настройка, а не секрет ---------------- */
+
+    /** Пустая настройка моделей для всех ролей. */
+    function emptyRoleModels() {
+      const result = {}
+      for (const role of ROLES) result[role.id] = { provider: '', model: '' }
+      return result
+    }
+
+    /** Нормализовать одно поле provider/model: trim и проверка допустимых символов. */
+    function normalizeModelValue(value, kind = 'model') {
+      if (typeof value !== 'string') return ''
+      const text = value.trim()
+      const limit = kind === 'provider' ? MODEL_FIELD_LIMITS.provider : MODEL_FIELD_LIMITS.model
+      if (text === '' || text.length > limit) return ''
+      return MODEL_FIELD_RE.test(text) ? text : ''
+    }
+
+    /** Текст ошибки поля provider/model: '' — допустимо или пусто. */
+    function modelFieldError(value, kind = 'model') {
+      if (typeof value !== 'string' || value.trim() === '') return ''
+      const text = value.trim()
+      const limit = kind === 'provider' ? MODEL_FIELD_LIMITS.provider : MODEL_FIELD_LIMITS.model
+      if (text.length > limit) return 'modelFieldLong'
+      if (!MODEL_FIELD_RE.test(text)) return 'modelFieldInvalid'
+      return ''
+    }
+
+    /** Настройка моделей по всем ролям: {roleId: {provider, model}}. */
+    function normalizeRoleModels(input) {
+      const source = input !== null && typeof input === 'object' && !Array.isArray(input) ? input : {}
+      const result = emptyRoleModels()
+      for (const role of ROLES) {
+        const entry = source[role.id]
+        if (entry === null || typeof entry !== 'object') continue
+        result[role.id] = {
+          provider: normalizeModelValue(entry.provider, 'provider'),
+          model: normalizeModelValue(entry.model, 'model'),
+        }
+      }
+      return result
+    }
+
+    /**
+     * Сырые значения для состояния формы (initial/стенд): без валидации,
+     * чтобы только что набранный, но ещё неверный текст не исчезал из поля.
+     * В localStorage и в задание попадает только normalizeRoleModels.
+     */
+    function rawRoleModels(input) {
+      const source = input !== null && typeof input === 'object' && !Array.isArray(input) ? input : {}
+      const result = emptyRoleModels()
+      for (const role of ROLES) {
+        const entry = source[role.id]
+        if (entry === null || typeof entry !== 'object') continue
+        result[role.id] = {
+          provider: typeof entry.provider === 'string' ? entry.provider : '',
+          model: typeof entry.model === 'string' ? entry.model : '',
+        }
+      }
+      return result
+    }
+
+    /** Компактная запись для localStorage/истории: только заполненные роли; null — пусто. */
+    function compactRoleModels(input) {
+      const all = normalizeRoleModels(input)
+      const result = {}
+      for (const role of ROLES) {
+        const entry = all[role.id]
+        if (entry.provider !== '' || entry.model !== '') result[role.id] = { provider: entry.provider, model: entry.model }
+      }
+      return Object.keys(result).length === 0 ? null : result
+    }
+
+    /** Строка «Исполнитель — provider: deepseek, model: deepseek-chat (профиль: …)». */
+    function roleModelLine(role, input, t) {
+      const all = normalizeRoleModels(input)
+      const entry = all[role.id]
+      const provider = entry.provider === '' ? t('modelUnset') : entry.provider
+      const model = entry.model === '' ? t('modelUnset') : entry.model
+      return `${t(role.labelKey)} — provider: ${provider}, model: ${model} (${t('modelProfileLabel')}: ${t(modelTierKey(role.modelTier))})`
+    }
+
+    function readRoleModels() {
+      return normalizeRoleModels(readJson(ROLE_MODELS_KEY, {}))
+    }
+
+    function writeRoleModels(models) {
+      return writeJson(ROLE_MODELS_KEY, compactRoleModels(models) ?? {})
+    }
+
+    /* --- Настройка подтверждения плана ---------------------------------- */
+
+    function readSettings() {
+      const parsed = readJson(SETTINGS_KEY, {})
+      const source = parsed !== null && typeof parsed === 'object' ? parsed : {}
+      return { requireApproval: source.requireApproval !== false }
+    }
+
+    function writeSettings(input) {
+      const source = input !== null && typeof input === 'object' ? input : {}
+      return writeJson(SETTINGS_KEY, { requireApproval: source.requireApproval !== false })
+    }
+
+    /**
+     * Отпечаток плана: всё, что влияет на отправляемое задание. Подтверждение
+     * действительно только для того же отпечатка; изменение любого поля
+     * сбрасывает его (и в UI, и при сравнении).
+     */
+    function planSignature({ task, roles, parallel = true, checklist = {}, values = {}, templateId = '', roleModels } = {}) {
+      const flags = normalizeRoles(roles)
+      const marks = normalizeChecklist(checklist)
+      const source = values !== null && typeof values === 'object' ? values : {}
+      const models = compactRoleModels(roleModels) ?? {}
+      return JSON.stringify({
+        task: String(task ?? '').trim(),
+        roles: ROLES.map((role) => flags[role.id] === true),
+        parallel: parallel !== false,
+        checklist: CHECKLIST.map((item) => marks[item.id] === true),
+        values: VARIABLE_IDS.filter((id) => id !== 'date').map((id) => String(source[id] ?? '')),
+        date: String(source.date ?? ''),
+        templateId: String(templateId ?? ''),
+        models: ROLES.map((role) => (models[role.id] === undefined ? null : [models[role.id].provider, models[role.id].model])),
+      })
+    }
+
     /** Одна строка: массив частей {text, kind}. */
     function joinParts(parts) {
       return parts.map((part) => (typeof part === 'string' ? part : part.text)).join('')
@@ -1094,7 +1327,7 @@ window.__ModuleLoader__.load({
      * Собрать готовое задание по частям, чтобы предпросмотр подсветил
      * подставленные значения. Возвращает массив строк, строка — массив частей.
      */
-    function composeRequest({ task, roles, parallel = true, checklist = {}, values = {} } = {}) {
+    function composeRequest({ task, roles, parallel = true, checklist = {}, values = {}, roleModels } = {}) {
       const t = translate
       const lines = []
       const plain = (text) => [{ text: String(text), kind: 'plain' }]
@@ -1123,6 +1356,13 @@ window.__ModuleLoader__.load({
         if (chosen.length > 0) lines.push(plain(t('modelPlanNote')))
       }
       lines.push(plain(''))
+
+      if (chosen.length > 0) {
+        lines.push(plain(`${t('modelAssignmentsLabel')}:`))
+        for (const role of chosen) lines.push(plain(`- ${roleModelLine(role, roleModels, t)}`))
+        lines.push(plain(t('modelAssignmentNote')))
+        lines.push(plain(''))
+      }
 
       lines.push(plain(`${t('rolesLabel')}:`))
       if (chosen.length === 0) lines.push(plain(t('rolesEmpty')))
@@ -1160,7 +1400,7 @@ window.__ModuleLoader__.load({
      * Экспорт задания в Markdown: заголовок, порядок работы, роли с описанием
      * результата, чек-лист с отметками.
      */
-    function buildMarkdown({ task, roles, checklist = {}, values = {} } = {}) {
+    function buildMarkdown({ task, roles, checklist = {}, values = {}, roleModels } = {}) {
       const t = translate
       const resolved = renderTemplate(String(task ?? '').trim(), values)
       const plan = buildPlan(roles)
@@ -1185,6 +1425,13 @@ window.__ModuleLoader__.load({
         lines.push(t('modelPlanNote'))
       }
       lines.push('')
+      if (chosen.length > 0) {
+        lines.push(`## ${t('modelAssignmentsLabel')}`)
+        for (const role of chosen) lines.push(`- ${roleModelLine(role, roleModels, t)}`)
+        lines.push('')
+        lines.push(t('modelAssignmentNote'))
+        lines.push('')
+      }
       lines.push(`## ${t('rolesLabel')}`)
       if (chosen.length === 0) lines.push(t('rolesEmpty'))
       else {
@@ -1273,7 +1520,7 @@ window.__ModuleLoader__.load({
     }
 
     /** Запись истории: текст, роли, порядок, статус, время и (если отправлено) сессия. */
-    function buildHistoryEntry({ task, roles, parallel = true, status = 'sent', sessionId = '', sessionTitle = '' } = {}) {
+    function buildHistoryEntry({ task, roles, parallel = true, status = 'sent', sessionId = '', sessionTitle = '', roleModels, approvedAt = '' } = {}) {
       const entry = {
         task: String(task ?? ''),
         roles: normalizeRoles(roles),
@@ -1283,7 +1530,27 @@ window.__ModuleLoader__.load({
       }
       if (String(sessionId ?? '') !== '') entry.sessionId = String(sessionId)
       if (String(sessionTitle ?? '') !== '') entry.sessionTitle = String(sessionTitle)
+      if (String(approvedAt ?? '') !== '') entry.approvedAt = String(approvedAt)
+      const models = compactRoleModels(roleModels)
+      if (models !== null) entry.roleModels = models
       return entry
+    }
+
+    /** Нормализовать одну сохранённую запись истории (общую для доски и архива). */
+    function normalizeStoredHistoryEntry(entry) {
+      const copy = {
+        task: entry.task,
+        roles: normalizeRoles(entry.roles),
+        parallel: entry.parallel !== false,
+        status: normalizeStatus(entry.status),
+        at: typeof entry.at === 'string' ? entry.at : new Date().toISOString(),
+      }
+      if (typeof entry.sessionId === 'string' && entry.sessionId !== '') copy.sessionId = entry.sessionId
+      if (typeof entry.sessionTitle === 'string' && entry.sessionTitle !== '') copy.sessionTitle = entry.sessionTitle
+      if (typeof entry.approvedAt === 'string' && entry.approvedAt !== '') copy.approvedAt = entry.approvedAt
+      const models = compactRoleModels(entry.roleModels)
+      if (models !== null) copy.roleModels = models
+      return copy
     }
 
     function readHistory() {
@@ -1291,18 +1558,7 @@ window.__ModuleLoader__.load({
       if (!Array.isArray(parsed)) return []
       return parsed
         .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.task === 'string')
-        .map((entry) => {
-          const copy = {
-            task: entry.task,
-            roles: normalizeRoles(entry.roles),
-            parallel: entry.parallel !== false,
-            status: normalizeStatus(entry.status),
-            at: typeof entry.at === 'string' ? entry.at : new Date().toISOString(),
-          }
-          if (typeof entry.sessionId === 'string' && entry.sessionId !== '') copy.sessionId = entry.sessionId
-          if (typeof entry.sessionTitle === 'string' && entry.sessionTitle !== '') copy.sessionTitle = entry.sessionTitle
-          return copy
-        })
+        .map(normalizeStoredHistoryEntry)
         .slice(0, HISTORY_LIMIT)
     }
 
@@ -1312,6 +1568,48 @@ window.__ModuleLoader__.load({
 
     function addHistoryEntry(entries, entry) {
       return [entry, ...entries.filter((item) => item.task !== entry.task)].slice(0, HISTORY_LIMIT)
+    }
+
+    /** Архив истории: отдельный ключ и отдельный лимит, доска его не видит. */
+    function readHistoryArchive() {
+      const parsed = readJson(ARCHIVE_KEY, [])
+      if (!Array.isArray(parsed)) return []
+      return parsed
+        .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.task === 'string')
+        .map((entry) => {
+          const copy = normalizeStoredHistoryEntry(entry)
+          if (typeof entry.archivedAt === 'string' && entry.archivedAt !== '') copy.archivedAt = entry.archivedAt
+          return copy
+        })
+        .slice(0, HISTORY_ARCHIVE_LIMIT)
+    }
+
+    function writeHistoryArchive(entries) {
+      return writeJson(ARCHIVE_KEY, entries.slice(0, HISTORY_ARCHIVE_LIMIT))
+    }
+
+    /** Перенести запись с доски в архив. Возвращает {entries, archive}. */
+    function moveToArchive(entries, archive, entry) {
+      if (!Array.isArray(entries) || !Array.isArray(archive) || entry === null || typeof entry !== 'object') {
+        return { entries, archive }
+      }
+      const rest = entries.filter((item) => item !== entry)
+      if (rest.length === entries.length) return { entries, archive }
+      const archived = { ...entry, archivedAt: new Date().toISOString() }
+      const nextArchive = [archived, ...archive.filter((item) => !(item.task === entry.task && item.at === entry.at))]
+        .slice(0, HISTORY_ARCHIVE_LIMIT)
+      return { entries: rest, archive: nextArchive }
+    }
+
+    /** Вернуть запись из архива на доску с прежним статусом и подтверждением. */
+    function restoreFromArchive(entries, archive, entry) {
+      if (!Array.isArray(entries) || !Array.isArray(archive) || entry === null || typeof entry !== 'object') {
+        return { entries, archive }
+      }
+      const rest = archive.filter((item) => item !== entry)
+      if (rest.length === archive.length) return { entries, archive }
+      const { archivedAt: _archivedAt, ...copy } = entry
+      return { entries: addHistoryEntry(entries, copy), archive: rest }
     }
 
     /** Разложить историю по трём колонкам доски. */
@@ -1474,6 +1772,53 @@ window.__ModuleLoader__.load({
         merged.unshift({ ...entry, id })
       }
       return merged.slice(0, 50)
+    }
+
+    /* --- Пресеты команды: роли + порядок + модели ------------------------ */
+
+    /** Нормализовать название пресета: пробелы схлопнуть, длина ограничена. */
+    function normalizePresetName(value) {
+      return String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, PRESET_NAME_MAX)
+    }
+
+    function normalizePresets(input) {
+      if (!Array.isArray(input)) return []
+      return input
+        .filter((entry) => entry !== null && typeof entry === 'object')
+        .map((entry, index) => ({
+          id: typeof entry.id === 'string' && entry.id !== '' ? entry.id : `preset-${index}`,
+          name: normalizePresetName(entry.name) || `#${index + 1}`,
+          roles: normalizeRoles(entry.roles),
+          parallel: entry.parallel !== false,
+          roleModels: normalizeRoleModels(entry.roleModels),
+          at: typeof entry.at === 'string' ? entry.at : '',
+        }))
+        .slice(0, PRESET_LIMIT)
+    }
+
+    function readPresets() {
+      return normalizePresets(readJson(PRESETS_KEY, []))
+    }
+
+    function writePresets(entries) {
+      return writeJson(
+        PRESETS_KEY,
+        normalizePresets(entries)
+          .slice(0, PRESET_LIMIT)
+          .map((entry) => ({ ...entry, roleModels: compactRoleModels(entry.roleModels) ?? {} })),
+      )
+    }
+
+    /** Пресет из текущего состояния: роли, порядок и модели. */
+    function presetFromState({ name, roles, parallel = true, roleModels } = {}) {
+      return {
+        id: `preset-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        name: normalizePresetName(name),
+        roles: normalizeRoles(roles),
+        parallel: Boolean(parallel),
+        roleModels: normalizeRoleModels(roleModels),
+        at: new Date().toISOString(),
+      }
     }
 
     /* --- Чек-лист результата --------------------------------------------- */
@@ -1756,6 +2101,32 @@ window.__ModuleLoader__.load({
 .dsh-team-tab-live{margin-left:6px;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:7px;background:color-mix(in srgb, var(--dsw-alias-brand-primary) 18%, transparent);font-size:10.5px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 @keyframes dsh-team-live-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb, var(--dsw-alias-brand-primary) 55%, transparent);opacity:1}50%{box-shadow:0 0 0 4px transparent;opacity:.55}}
 .dsh-team-value-hint{font-size:11px;line-height:15px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}
+.dsh-team-role-pick{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.dsh-team-role-model{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0;padding-top:6px;border-top:1px solid var(--dsw-alias-border-l1)}
+.dsh-team-role-model-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dsh-team-role-model-label{font-size:10.5px;font-weight:600;line-height:14px;color:var(--dsw-alias-label-secondary);overflow-wrap:normal}
+.dsh-team-role-model-input{height:30px;padding:0 8px;font-size:11.5px;cursor:text}
+.dsh-team-field-error{grid-column:1/-1;font-size:11px;line-height:15px;color:var(--dsw-alias-state-error-primary);overflow-wrap:anywhere}
+.dsh-team-role-model-input[aria-invalid="true"]{border-color:var(--dsw-alias-state-error-primary)}
+.dsh-team-plan-models{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none;min-width:0}
+.dsh-team-plan-model-row{font-size:12px;line-height:17px;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere;padding:4px 8px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1)}
+.dsh-team-plan-status{margin:0;padding:7px 10px;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2);font-size:12px;line-height:17px;overflow-wrap:anywhere;text-align:justify;hyphens:auto}
+.dsh-team-plan-status.is-approved{border-color:color-mix(in srgb, var(--dsw-alias-state-success-primary) 45%, transparent);background:color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent)}
+.dsh-team-plan-status.is-pending{border-style:dashed}
+.dsh-team-preset-row{box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:6px 8px;border-radius:10px;border:1px solid transparent;min-width:0;flex-wrap:wrap}
+.dsh-team-preset-row:hover{border-color:var(--dsw-alias-border-l2);background:color-mix(in srgb, var(--dsw-alias-label-primary) 4%, transparent)}
+.dsh-team-preset-info{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:0}
+.dsh-team-preset-edit{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dsh-team-preset-edit .dsh-team-row{margin-top:0}
+.dsh-team-preset-list{max-height:260px}
+.dsh-team-archive-bar{margin-top:2px}
+.dsh-team-archive{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;border-radius:12px;border:1px dashed var(--dsw-alias-border-l3);background:var(--dsw-alias-bg-layer-2)}
+.dsh-team-archive-title{margin:0;font-size:13px;font-weight:600;line-height:18px}
+.dsh-team-archive-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;min-width:0;max-height:260px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--dsw-alias-border-l3) transparent}
+.dsh-team-archive-row{box-sizing:border-box;display:flex;flex-direction:column;gap:4px;min-width:0;padding:8px 9px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
+.dsh-team-archive-head{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.dsh-team-archive-status{font-size:10.5px;font-weight:600;line-height:14px;color:var(--dsw-alias-label-secondary)}
+.dsh-team-archive-head .dsh-team-btn{margin-left:auto}
 @media (max-width:900px){.dsh-team-layout{grid-template-columns:minmax(0, 1fr)}.dsh-team-side{flex-direction:row;flex-wrap:wrap;align-items:stretch}.dsh-team-side>*{flex:1 1 300px}}
 @media (max-width:640px){.dsh-team-page{padding:18px 16px !important;padding-bottom:24px !important}.dsh-team-head-actions{margin-left:0;width:100%;justify-content:flex-start}.dsh-team-btn{max-width:100%}.dsh-team-side{flex-direction:column;flex-wrap:nowrap}.dsh-team-side>*{flex:1 1 auto}.dsh-team-values{grid-template-columns:minmax(0, 1fr)}.dsh-team-board{grid-template-columns:minmax(0, 1fr)}.dsh-team-card{padding:14px}.dsh-team-templates{grid-template-columns:repeat(auto-fit, minmax(min(100%, 200px), 1fr))}}
 @media (max-width:480px){.dsh-team-page{padding:14px 12px !important;padding-bottom:20px !important}.dsh-team-head{gap:10px}.dsh-team-head-icon{width:44px;height:44px;border-radius:12px;font-size:20px}.dsh-team-head-title{font-size:18px;line-height:24px}.dsh-team-head-actions{gap:8px}.dsh-team-btn{width:100%;max-width:100%}.dsh-team-card .dsh-team-row .dsh-team-btn{flex:1 1 100%}.dsh-team-icon-btn{width:32px}.dsh-team-roles{grid-template-columns:minmax(0, 1fr)}.dsh-team-checklist{grid-template-columns:minmax(0, 1fr)}.dsh-team-value-date{width:100%}.dsh-team-value-date-text{width:100%;justify-content:center}.dsh-team-catalog{max-height:300px}.dsh-team-tab{flex:1 1 100%;justify-content:flex-start}.dsh-team-templates{grid-template-columns:minmax(0, 1fr)}}
@@ -1826,10 +2197,15 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** Карточка роли: чекбокс, этап, что делает и что вернёт. */
-    function RoleOption({ role, t, checked, onToggle }) {
+    /** Карточка роли: чекбокс, этап, что делает/вернёт и необязательные provider/model. */
+    function RoleOption({ role, t, checked, onToggle, model, onModelChange }) {
+      const entry = model !== null && typeof model === 'object' ? model : { provider: '', model: '' }
+      const providerError = modelFieldError(entry.provider, 'provider')
+      const modelError = modelFieldError(entry.model, 'model')
+      const errorText = providerError !== '' ? t(providerError) : modelError !== '' ? t(modelError) : ''
+      const name = t(role.labelKey)
       return h(
-        'label',
+        'div',
         {
           className: checked ? 'dsh-team-role is-selected' : 'dsh-team-role',
           'data-role': role.id,
@@ -1838,14 +2214,19 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'dsh-team-role-head' },
-          h('input', {
-            className: 'dsh-team-role-check',
-            type: 'checkbox',
-            checked,
-            onChange: () => onToggle(role.id),
-          }),
-          h('span', { className: 'dsh-team-role-icon', 'aria-hidden': 'true' }, role.icon),
-          h('span', { className: 'dsh-team-role-name' }, t(role.labelKey)),
+          h(
+            'label',
+            { className: 'dsh-team-role-pick' },
+            h('input', {
+              className: 'dsh-team-role-check',
+              type: 'checkbox',
+              checked,
+              'aria-label': `${t('titleRole')}: ${name}`,
+              onChange: () => onToggle(role.id),
+            }),
+            h('span', { className: 'dsh-team-role-icon', 'aria-hidden': 'true' }, role.icon),
+            h('span', { className: 'dsh-team-role-name' }, name),
+          ),
           h(
             'span',
             {
@@ -1863,6 +2244,47 @@ window.__ModuleLoader__.load({
           { className: 'dsh-team-role-returns' },
           h('span', { className: 'dsh-team-role-label' }, `${t('roleReturns')}: `),
           t(role.returnsKey),
+        ),
+        h(
+          'div',
+          { className: 'dsh-team-role-model' },
+          h(
+            'label',
+            { className: 'dsh-team-role-model-field' },
+            h('span', { className: 'dsh-team-role-model-label' }, t('roleProvider')),
+            h('input', {
+              className: 'dsh-team-input dsh-team-role-model-input',
+              type: 'text',
+              value: entry.provider,
+              placeholder: t('roleProviderPlaceholder'),
+              list: 'dsh-team-provider-hints',
+              title: t('modelFieldHint'),
+              'aria-label': `${t('roleProvider')}: ${name}`,
+              'aria-invalid': providerError !== '' ? 'true' : 'false',
+              'data-role-provider': role.id,
+              onChange: (event) => onModelChange(role.id, 'provider', event.target.value),
+            }),
+          ),
+          h(
+            'label',
+            { className: 'dsh-team-role-model-field' },
+            h('span', { className: 'dsh-team-role-model-label' }, t('roleModel')),
+            h('input', {
+              className: 'dsh-team-input dsh-team-role-model-input',
+              type: 'text',
+              value: entry.model,
+              placeholder: t('roleModelPlaceholder'),
+              list: 'dsh-team-model-hints',
+              title: t('modelFieldHint'),
+              'aria-label': `${t('roleModel')}: ${name}`,
+              'aria-invalid': modelError !== '' ? 'true' : 'false',
+              'data-role-model': role.id,
+              onChange: (event) => onModelChange(role.id, 'model', event.target.value),
+            }),
+          ),
+          errorText === ''
+            ? null
+            : h('span', { className: 'dsh-team-field-error', role: 'alert', 'data-role-error': role.id }, errorText),
         ),
       )
     }
@@ -1929,8 +2351,160 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** Строка пресета: загрузить, переименовать (в строке), удалить с подтверждением. */
+    function PresetRow({
+      entry,
+      t,
+      editing,
+      draftName,
+      pendingDelete,
+      onApply,
+      onRenameStart,
+      onRenameDraft,
+      onRenameSave,
+      onRenameCancel,
+      onDelete,
+      onConfirmDelete,
+      onCancelDelete,
+    }) {
+      const roleCount = ROLES.filter((role) => entry.roles[role.id] === true).length
+      const modelCount = ROLES.filter((role) => {
+        const pair = entry.roleModels[role.id]
+        return pair !== undefined && (pair.provider !== '' || pair.model !== '')
+      }).length
+      const summary = [
+        formatText(t('presetRolesCount'), { count: roleCount }),
+        entry.parallel === false ? t('planSequential') : t('planParallel'),
+        formatText(t('presetModelsCount'), { count: modelCount }),
+      ].join(' · ')
+      if (editing) {
+        return h(
+          'div',
+          { className: 'dsh-team-preset-row is-editing', 'data-preset': entry.id },
+          h(
+            'div',
+            { className: 'dsh-team-preset-edit' },
+            h('input', {
+              className: 'dsh-team-input',
+              type: 'text',
+              value: draftName,
+              maxLength: PRESET_NAME_MAX,
+              placeholder: t('presetNamePlaceholder'),
+              title: t('titlePresetName'),
+              'aria-label': `${t('presetNameLabel')}: ${entry.name}`,
+              onChange: (event) => onRenameDraft(event.target.value),
+            }),
+            h(
+              'div',
+              { className: 'dsh-team-row' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsh-team-btn is-small is-primary',
+                  title: `${t('presetRename')}: ${entry.name}`,
+                  'data-rename-save': entry.id,
+                  onClick: () => onRenameSave(entry),
+                },
+                t('presetSaveName'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsh-team-btn is-small',
+                  title: t('titleCancelRename'),
+                  'data-rename-cancel': entry.id,
+                  onClick: () => onRenameCancel(),
+                },
+                t('cancel'),
+              ),
+            ),
+          ),
+        )
+      }
+      return h(
+        'div',
+        { className: 'dsh-team-preset-row', 'data-preset': entry.id },
+        h(
+          'div',
+          { className: 'dsh-team-preset-info' },
+          h('p', { className: 'dsh-team-user-title', title: entry.name }, entry.name),
+          h('p', { className: 'dsh-team-user-desc', title: summary }, summary),
+        ),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'dsh-team-icon-btn',
+            title: t('titlePresetLoad'),
+            'aria-label': `${t('presetLoad')}: ${entry.name}`,
+            'data-preset-load': entry.id,
+            onClick: () => onApply(entry),
+          },
+          '↗',
+        ),
+        pendingDelete === true
+          ? [
+              h(
+                'button',
+                {
+                  key: 'confirm',
+                  type: 'button',
+                  className: 'dsh-team-btn is-small is-danger',
+                  title: t('titlePresetConfirmDelete'),
+                  'aria-label': `${t('titlePresetConfirmDelete')}: ${entry.name}`,
+                  'data-confirm-preset-delete': entry.id,
+                  onClick: () => onConfirmDelete(entry),
+                },
+                t('presetDeleteConfirm'),
+              ),
+              h(
+                'button',
+                {
+                  key: 'cancel',
+                  type: 'button',
+                  className: 'dsh-team-icon-btn',
+                  title: t('cancel'),
+                  'aria-label': `${t('cancel')}: ${entry.name}`,
+                  onClick: () => onCancelDelete(),
+                },
+                '↩',
+              ),
+            ]
+          : [
+              h(
+                'button',
+                {
+                  key: 'rename',
+                  type: 'button',
+                  className: 'dsh-team-icon-btn',
+                  title: t('titlePresetRename'),
+                  'aria-label': `${t('presetRename')}: ${entry.name}`,
+                  'data-preset-rename': entry.id,
+                  onClick: () => onRenameStart(entry),
+                },
+                '✎',
+              ),
+              h(
+                'button',
+                {
+                  key: 'delete',
+                  type: 'button',
+                  className: 'dsh-team-icon-btn',
+                  title: t('titlePresetDelete'),
+                  'aria-label': `${t('presetDeleteConfirm')}: ${entry.name}`,
+                  'data-preset-delete': entry.id,
+                  onClick: () => onDelete(entry),
+                },
+                '✕',
+              ),
+            ],
+      )
+    }
+
     /** Колонка доски истории: статус, счётчик и записи. */
-    function HistoryColumn({ group, t, onRepeat, onAdvance, onOpen, sessionList }) {
+    function HistoryColumn({ group, t, onRepeat, onAdvance, onOpen, onArchive, showArchive, sessionList }) {
       return h(
         'div',
         { className: 'dsh-team-board-col', 'data-status': group.status.id },
@@ -1997,6 +2571,20 @@ window.__ModuleLoader__.load({
                         },
                         '↻',
                       ),
+                      showArchive === true
+                        ? h(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'dsh-team-icon-btn',
+                              title: `${t('titleArchive')}: ${taskBrief}`,
+                              'aria-label': `${t('archiveAction')}: ${taskBrief}`,
+                              'data-archive-action': entry.at,
+                              onClick: () => onArchive(entry),
+                            },
+                            '🗄',
+                          )
+                        : null,
                     ),
                   ),
                   live === null
@@ -2084,6 +2672,39 @@ window.__ModuleLoader__.load({
           ? { id: initial.sentTo.id, title: typeof initial.sentTo.title === 'string' ? initial.sentTo.title : '' }
           : null
       ))
+      // Новые состояния 1.4.0 добавлены в конец: индексы прежних сеттеров
+      // (на них опираются тесты и стенд) не сдвигаются.
+      const [showArchive, setShowArchive] = React.useState(initial.showArchive === true)
+      const [historyArchive, setHistoryArchive] = React.useState(() =>
+        Array.isArray(initial.historyArchive) ? initial.historyArchive : readHistoryArchive(),
+      )
+      const [roleModels, setRoleModels] = React.useState(() =>
+        initial.roleModels !== undefined ? rawRoleModels(initial.roleModels) : readRoleModels(),
+      )
+      const [presets, setPresets] = React.useState(() =>
+        Array.isArray(initial.presets) ? normalizePresets(initial.presets) : readPresets(),
+      )
+      const [presetName, setPresetName] = React.useState(typeof initial.presetName === 'string' ? initial.presetName : '')
+      const [editingPresetId, setEditingPresetId] = React.useState(
+        typeof initial.editingPresetId === 'string' ? initial.editingPresetId : '',
+      )
+      const [presetDraftName, setPresetDraftName] = React.useState(
+        typeof initial.presetDraftName === 'string' ? initial.presetDraftName : '',
+      )
+      const [pendingPresetDeleteId, setPendingPresetDeleteId] = React.useState(
+        typeof initial.pendingPresetDeleteId === 'string' ? initial.pendingPresetDeleteId : '',
+      )
+      const [planApproval, setPlanApproval] = React.useState(() => (
+        initial.planApproval !== null && typeof initial.planApproval === 'object'
+          && typeof initial.planApproval.signature === 'string'
+          && typeof initial.planApproval.approvedAt === 'string'
+          ? { signature: initial.planApproval.signature, approvedAt: initial.planApproval.approvedAt }
+          : null
+      ))
+      const [requireApproval, setRequireApproval] = React.useState(() => {
+        if (typeof initial.requireApproval === 'boolean') return initial.requireApproval
+        return readSettings().requireApproval
+      })
 
       // Стандартный хук слота DSH со списком сессий. В стенде и без хоста
       // сессий его нет — страница остаётся рабочей в режиме «скопировать».
@@ -2102,10 +2723,19 @@ window.__ModuleLoader__.load({
       const runningCount = countRunning(history, sessionList)
 
       const hasTask = task.trim() !== ''
-      const prepared = hasTask ? buildRequest({ task, roles, parallel, checklist, values }) : ''
-      const previewLines = hasTask ? buildRequestParts({ task, roles, parallel, checklist, values }) : null
+      const prepared = hasTask ? buildRequest({ task, roles, parallel, checklist, values, roleModels }) : ''
+      const previewLines = hasTask ? buildRequestParts({ task, roles, parallel, checklist, values, roleModels }) : null
       const plan = buildPlan(roles)
       const chosen = selectedRoles(roles)
+      const planKey = planSignature({ task, roles, parallel, checklist, values, templateId, roleModels })
+      const planApproved = planApproval !== null && planApproval.signature === planKey
+      const approvalRequired = requireApproval !== false
+      const sendAllowed = sending !== true && (approvalRequired === false || planApproved)
+      const orderText = plan
+        .map((group) => `${t(group.stage.labelKey)}: ${group.roles.map((role) => t(role.labelKey)).join(parallel ? ', ' : ' → ')}`)
+        .join(' → ')
+      const taskFlat = task.trim().replace(/\s+/g, ' ')
+      const taskBrief = taskFlat.length > 180 ? `${taskFlat.slice(0, 179)}…` : taskFlat
       const progress = checklistProgress(checklist)
       const visibleTemplates = filterTemplates(TASK_TEMPLATES, search, category, t)
       const groups = historyGroups(history)
@@ -2149,10 +2779,27 @@ window.__ModuleLoader__.load({
         setNoticeKind('ok')
       }
 
-      const setValue = (id, value) => setValues((current) => ({ ...current, [id]: value }))
+      /** Любое значимое изменение плана требует подтвердить его заново. */
+      const resetApproval = () => setPlanApproval(null)
 
-      const toggleRole = (id) =>
+      const setValue = (id, value) => {
+        setValues((current) => ({ ...current, [id]: value }))
+        resetApproval()
+      }
+
+      const toggleRole = (id) => {
         setRoles((current) => (current[id] === true ? { ...current, [id]: false } : { ...current, [id]: true }))
+        resetApproval()
+      }
+
+      const changeRoleModel = (id, field, value) => {
+        setRoleModels((current) => {
+          const next = { ...current, [id]: { ...current[id], [field]: value } }
+          writeRoleModels(next)
+          return next
+        })
+        resetApproval()
+      }
 
       /** Взять готовый шаблон: в задачу кладётся исходный текст с {переменными}. */
       const applyTemplate = (item) => {
@@ -2161,6 +2808,7 @@ window.__ModuleLoader__.load({
         setParallel(item.parallel !== false)
         setTemplateId(item.id)
         setPendingClear(false)
+        resetApproval()
         notify(t('templateApplied'))
       }
 
@@ -2172,6 +2820,7 @@ window.__ModuleLoader__.load({
         setPendingClear(false)
         setTargetSessionId('')
         setSentTo(null)
+        resetApproval()
         switchTab('build')
         notify(t('templateApplied'))
       }
@@ -2186,7 +2835,13 @@ window.__ModuleLoader__.load({
           notify(t('copyFailed'), 'error')
           return
         }
-        const next = addHistoryEntry(history, buildHistoryEntry({ task, roles, parallel }))
+        const next = addHistoryEntry(history, buildHistoryEntry({
+          task,
+          roles,
+          parallel,
+          roleModels,
+          approvedAt: planApproved ? planApproval.approvedAt : '',
+        }))
         setHistory(next)
         writeHistory(next)
         notify(t('copied'))
@@ -2201,6 +2856,7 @@ window.__ModuleLoader__.load({
         setPendingClear(false)
         setTask('')
         setTemplateId('')
+        resetApproval()
         setNotice('')
         setNoticeKind('ok')
       }
@@ -2340,6 +2996,8 @@ window.__ModuleLoader__.load({
             status: 'work',
             sessionId: targetSessionId,
             sessionTitle: title,
+            roleModels,
+            approvedAt: planApproved ? planApproval.approvedAt : '',
           }))
           setHistory(next)
           writeHistory(next)
@@ -2358,8 +3016,10 @@ window.__ModuleLoader__.load({
         setTask(entry.task)
         setRoles(normalizeRoles(entry.roles))
         setParallel(entry.parallel)
+        if (entry.roleModels !== undefined) setRoleModels(normalizeRoleModels(entry.roleModels))
         setTemplateId('')
         setPendingClear(false)
+        resetApproval()
         switchTab('build')
         notify('')
       }
@@ -2377,21 +3037,121 @@ window.__ModuleLoader__.load({
         const next = toggleChecklist(checklist, id)
         setChecklist(next)
         writeChecklist(next)
+        resetApproval()
       }
 
       const resetChecklist = () => {
         const next = normalizeChecklist({})
         setChecklist(next)
         writeChecklist(next)
+        resetApproval()
       }
 
-      /** «Обновить»: перечитать историю, шаблоны и отметки из хранилища. */
+      const approvePlan = () => {
+        if (sending) return
+        if (!hasTask) {
+          notify(t('planNeedsTask'), 'error')
+          return
+        }
+        setPlanApproval({ signature: planKey, approvedAt: new Date().toISOString() })
+        notify(t('planApproved'))
+      }
+
+      const toggleApprovalSetting = (checked) => {
+        const next = checked === true
+        setRequireApproval(next)
+        writeSettings({ requireApproval: next })
+        resetApproval()
+      }
+
+      const archiveEntry = (entry) => {
+        const result = moveToArchive(history, historyArchive, entry)
+        if (result.entries === history) return
+        setHistory(result.entries)
+        writeHistory(result.entries)
+        setHistoryArchive(result.archive)
+        writeHistoryArchive(result.archive)
+        notify(t('archiveDone'))
+      }
+
+      const restoreArchived = (entry) => {
+        const result = restoreFromArchive(history, historyArchive, entry)
+        if (result.archive === historyArchive) return
+        setHistory(result.entries)
+        writeHistory(result.entries)
+        setHistoryArchive(result.archive)
+        writeHistoryArchive(result.archive)
+        notify(t('archiveRestored'))
+      }
+
+      const applyPreset = (entry) => {
+        setRoles(normalizeRoles(entry.roles))
+        setParallel(entry.parallel !== false)
+        setRoleModels(normalizeRoleModels(entry.roleModels))
+        setPendingClear(false)
+        setTargetSessionId('')
+        setSentTo(null)
+        resetApproval()
+        switchTab('build')
+        notify(t('presetLoaded'))
+      }
+
+      const savePreset = () => {
+        const name = normalizePresetName(presetName) || `${t('presetsLabel')} ${presets.length + 1}`
+        const entry = presetFromState({ name, roles, parallel, roleModels })
+        const next = [entry, ...presets].slice(0, PRESET_LIMIT)
+        setPresets(next)
+        writePresets(next)
+        setPresetName('')
+        notify(t('presetSaved'))
+      }
+
+      const startRenamePreset = (entry) => {
+        setEditingPresetId(entry.id)
+        setPresetDraftName(entry.name)
+        setPendingPresetDeleteId('')
+      }
+
+      const saveRenamePreset = (entry) => {
+        const name = normalizePresetName(presetDraftName)
+        if (name === '') {
+          notify(t('presetNameNeeded'), 'error')
+          return
+        }
+        const next = presets.map((item) => (item.id === entry.id ? { ...item, name } : item))
+        setPresets(next)
+        writePresets(next)
+        setEditingPresetId('')
+        setPresetDraftName('')
+        notify(t('presetRenamed'))
+      }
+
+      const deletePreset = (entry) => {
+        const next = presets.filter((item) => item.id !== entry.id)
+        setPresets(next)
+        writePresets(next)
+        setPendingPresetDeleteId('')
+        if (editingPresetId === entry.id) {
+          setEditingPresetId('')
+          setPresetDraftName('')
+        }
+        notify(t('presetDeleted'))
+      }
+
+      /** «Обновить»: перечитать историю, архив, шаблоны, пресеты, модели и отметки. */
       const refresh = () => {
         setHistory(readHistory())
+        setHistoryArchive(readHistoryArchive())
         setUserTemplates(readUserTemplates())
         setChecklist(readChecklist())
+        setRoleModels(readRoleModels())
+        setPresets(readPresets())
         setPendingDeleteId('')
+        setPendingPresetDeleteId('')
+        setEditingPresetId('')
+        setPresetDraftName('')
         setPendingClear(false)
+        setRequireApproval(readSettings().requireApproval)
         setNotice('')
         setNoticeKind('ok')
       }
@@ -2481,7 +3241,15 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'dsh-team-chosen-text' }, formatText(t('templateChosen'), { name: t(activeTemplate.titleKey) })),
                 h(
                   'button',
-                  { type: 'button', className: 'dsh-team-btn is-small', title: t('titleDropTemplate'), onClick: () => setTemplateId('') },
+                  {
+                    type: 'button',
+                    className: 'dsh-team-btn is-small',
+                    title: t('titleDropTemplate'),
+                    onClick: () => {
+                      setTemplateId('')
+                      resetApproval()
+                    },
+                  },
                   t('dropTemplate'),
                 ),
               ),
@@ -2495,6 +3263,7 @@ window.__ModuleLoader__.load({
             onChange: (event) => {
               setTask(event.target.value)
               setPendingClear(false)
+              resetApproval()
             },
           }),
           h(
@@ -2580,6 +3349,100 @@ window.__ModuleLoader__.load({
         ),
         h(
           Card,
+          {
+            key: 'approval',
+            title: t('planCardTitle'),
+            count: approvalRequired ? (planApproved ? t('planApprovedShort') : t('planPendingShort')) : undefined,
+            titleAttr: t('planCardTitle'),
+          },
+          hasTask
+            ? [
+                h(
+                  'p',
+                  { className: 'dsh-team-hint is-plain', key: 'summary-task', title: task },
+                  formatText(t('planSummaryTask'), { task: taskBrief }),
+                ),
+                chosen.length === 0
+                  ? h('p', { className: 'dsh-team-hint is-plain', key: 'summary-no-roles' }, t('rolesEmpty'))
+                  : h(
+                      'ul',
+                      { className: 'dsh-team-plan-models', key: 'summary-models' },
+                      ...chosen.map((role) =>
+                        h(
+                          'li',
+                          { key: role.id, className: 'dsh-team-plan-model-row', 'data-plan-model': role.id },
+                          `${role.icon} ${roleModelLine(role, roleModels, t)}`,
+                        ),
+                      ),
+                    ),
+                plan.length === 0
+                  ? null
+                  : h(
+                      'p',
+                      { className: 'dsh-team-hint is-plain', key: 'summary-order' },
+                      `${formatText(t('planSummaryOrder'), { order: orderText })} · ${formatText(t('planSummaryMode'), { mode: parallel ? t('planParallel') : t('planSequential') })}`,
+                    ),
+              ]
+            : [h('p', { className: 'dsh-team-hint is-plain', key: 'summary-empty' }, t('planSummaryEmpty'))],
+          approvalRequired
+            ? h(
+                'p',
+                {
+                  key: 'approval-status',
+                  id: 'dsh-team-plan-status',
+                  className: planApproved ? 'dsh-team-plan-status is-approved' : 'dsh-team-plan-status is-pending',
+                  'data-plan-status': planApproved ? 'approved' : 'pending',
+                  role: 'status',
+                  'aria-live': 'polite',
+                },
+                planApproved
+                  ? formatText(t('planApprovedAt'), { time: formatClock(planApproval.approvedAt) })
+                  : t('planNotApproved'),
+              )
+            : h(
+                'p',
+                {
+                  key: 'approval-off',
+                  id: 'dsh-team-plan-status',
+                  className: 'dsh-team-plan-status is-off',
+                  'data-plan-status': 'off',
+                },
+                t('approvalOffHint'),
+              ),
+          approvalRequired
+            ? h(
+                'div',
+                { className: 'dsh-team-row', key: 'approval-actions' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsh-team-btn is-primary',
+                    title: hasTask ? t('titlePlanApprove') : t('planNeedsTask'),
+                    disabled: hasTask !== true || sending === true || planApproved === true,
+                    'aria-disabled': hasTask !== true || sending === true || planApproved === true ? 'true' : 'false',
+                    'data-plan-approve': true,
+                    onClick: approvePlan,
+                  },
+                  planApproved ? t('planApprovedButton') : t('planApprove'),
+                ),
+              )
+            : null,
+          h(
+            'label',
+            { className: 'dsh-team-check', title: t('titleAskApproval'), key: 'approval-setting' },
+            h('input', {
+              type: 'checkbox',
+              checked: approvalRequired,
+              'data-require-approval': true,
+              onChange: (event) => toggleApprovalSetting(event.target.checked),
+            }),
+            h('span', { className: 'dsh-team-check-text' }, t('askApproval')),
+          ),
+          h('p', { className: 'dsh-team-hint is-plain', key: 'approval-setting-hint' }, t('askApprovalHint')),
+        ),
+        h(
+          Card,
           { key: 'send', title: t('stepSend') },
           h('p', { className: 'dsh-team-hint is-plain' }, t('sendHint')),
           sessionList === null || sessionList === undefined
@@ -2617,6 +3480,13 @@ window.__ModuleLoader__.load({
                 sessionRows.length === 0
                   ? h('p', { className: 'dsh-team-hint is-plain', key: 'no-sessions' }, t('noSessions'))
                   : null,
+                approvalRequired && !planApproved
+                  ? h(
+                      'p',
+                      { className: 'dsh-team-hint is-plain', key: 'send-blocked', 'data-send-blocked': true },
+                      t('planNotApproved'),
+                    )
+                  : null,
                 h(
                   'div',
                   { className: 'dsh-team-row', key: 'actions' },
@@ -2626,7 +3496,8 @@ window.__ModuleLoader__.load({
                       type: 'button',
                       className: 'dsh-team-btn is-primary',
                       title: t('titleSend'),
-                      disabled: sending === true,
+                      disabled: sending === true || (approvalRequired && !planApproved),
+                      'aria-disabled': sending === true || (approvalRequired && !planApproved) ? 'true' : 'false',
                       onClick: () => void sendToSession(),
                     },
                     sending ? t('sending') : t('send'),
@@ -2672,11 +3543,30 @@ window.__ModuleLoader__.load({
           Card,
           { key: 'roles', title: t('rolesLabel'), count: `${chosen.length}/${ROLES.length}`, titleAttr: t('rolesHint') },
           h('p', { className: 'dsh-team-hint is-plain' }, t('rolesTabHint')),
+          h('p', { className: 'dsh-team-hint is-plain' }, t('modelFieldHint')),
+          h(
+            'datalist',
+            { id: 'dsh-team-provider-hints' },
+            ...PROVIDER_HINTS.map((value) => h('option', { key: value, value })),
+          ),
+          h(
+            'datalist',
+            { id: 'dsh-team-model-hints' },
+            ...MODEL_HINTS.map((value) => h('option', { key: value, value })),
+          ),
           h(
             'div',
             { className: 'dsh-team-roles' },
             ...ROLES.map((role) =>
-              h(RoleOption, { key: role.id, role, t, checked: roles[role.id] === true, onToggle: toggleRole }),
+              h(RoleOption, {
+                key: role.id,
+                role,
+                t,
+                checked: roles[role.id] === true,
+                model: roleModels[role.id],
+                onToggle: toggleRole,
+                onModelChange: changeRoleModel,
+              }),
             ),
           ),
         ),
@@ -2730,12 +3620,78 @@ window.__ModuleLoader__.load({
             h('input', {
               type: 'checkbox',
               checked: parallel,
-              onChange: (event) => setParallel(event.target.checked),
+              onChange: (event) => {
+                setParallel(event.target.checked)
+                resetApproval()
+              },
             }),
             h('span', { className: 'dsh-team-check-text' }, t('parallelLabel')),
           ),
           h('p', { className: 'dsh-team-hint is-plain' }, t('parallelHint')),
           h('p', { className: 'dsh-team-hint' }, t('planHint')),
+        ),
+        h(
+          Card,
+          { key: 'presets', title: t('presetsLabel'), count: presets.length, titleAttr: t('presetsHint') },
+          h('p', { className: 'dsh-team-hint is-plain' }, t('presetsHint')),
+          h(
+            'label',
+            { className: 'dsh-team-value', title: t('titlePresetName') },
+            h('span', { className: 'dsh-team-value-label' }, t('presetNameLabel')),
+            h('input', {
+              className: 'dsh-team-input',
+              type: 'text',
+              value: presetName,
+              maxLength: PRESET_NAME_MAX,
+              placeholder: t('presetNamePlaceholder'),
+              title: t('titlePresetName'),
+              'aria-label': t('presetNameLabel'),
+              'data-preset-name': true,
+              onChange: (event) => setPresetName(event.target.value),
+            }),
+          ),
+          h(
+            'div',
+            { className: 'dsh-team-row' },
+            h(
+              'button',
+              { type: 'button', className: 'dsh-team-btn is-primary', title: t('titleSavePreset'), 'data-preset-save': true, onClick: savePreset },
+              t('savePreset'),
+            ),
+          ),
+          presets.length === 0
+            ? h('p', { className: 'dsh-team-hint is-plain' }, t('presetsEmpty'))
+            : h(
+                'div',
+                { className: 'dsh-team-user-list dsh-team-preset-list' },
+                ...presets.map((entry) =>
+                  h(PresetRow, {
+                    key: entry.id,
+                    entry,
+                    t,
+                    editing: editingPresetId === entry.id,
+                    draftName: presetDraftName,
+                    pendingDelete: pendingPresetDeleteId === entry.id,
+                    onApply: applyPreset,
+                    onRenameStart: startRenamePreset,
+                    onRenameDraft: setPresetDraftName,
+                    onRenameSave: saveRenamePreset,
+                    onRenameCancel: () => {
+                      setEditingPresetId('')
+                      setPresetDraftName('')
+                    },
+                    onDelete: (item) => {
+                      setPendingPresetDeleteId(item.id)
+                      notify(t('titlePresetConfirmDelete'))
+                    },
+                    onConfirmDelete: deletePreset,
+                    onCancelDelete: () => {
+                      setPendingPresetDeleteId('')
+                      notify('')
+                    },
+                  }),
+                ),
+              ),
         ),
         h(
           Card,
@@ -2876,6 +3832,23 @@ window.__ModuleLoader__.load({
           Card,
           { key: 'history', title: t('historyLabel'), count: history.length, titleAttr: t('titleHistory') },
           h('p', { className: 'dsh-team-hint is-plain' }, t('historyTabHint')),
+          h(
+            'div',
+            { className: 'dsh-team-row dsh-team-archive-bar' },
+            h(
+              'label',
+              { className: 'dsh-team-check', title: t('archiveToggleHint') },
+              h('input', {
+                type: 'checkbox',
+                checked: showArchive,
+                'aria-controls': 'dsh-team-archive',
+                'aria-expanded': showArchive,
+                'data-archive-toggle': true,
+                onChange: (event) => setShowArchive(event.target.checked),
+              }),
+              h('span', { className: 'dsh-team-check-text' }, formatText(t('archiveToggle'), { count: historyArchive.length })),
+            ),
+          ),
           runningCount > 0
             ? h(
                 'p',
@@ -2906,9 +3879,55 @@ window.__ModuleLoader__.load({
                     onRepeat: repeatEntry,
                     onAdvance: advanceEntry,
                     onOpen: (entry) => openSession(entry.sessionId),
+                    onArchive: archiveEntry,
+                    showArchive,
                     sessionList,
                   }),
                 ),
+              ),
+          showArchive !== true
+            ? null
+            : h(
+                'div',
+                { className: 'dsh-team-archive', id: 'dsh-team-archive', 'data-archive-count': historyArchive.length },
+                h('h3', { className: 'dsh-team-archive-title' }, `${t('archiveLabel')} (${historyArchive.length})`),
+                h('p', { className: 'dsh-team-hint is-plain' }, t('archiveHint')),
+                historyArchive.length === 0
+                  ? h('p', { className: 'dsh-team-hint is-plain' }, t('archiveEmpty'))
+                  : h(
+                      'ul',
+                      { className: 'dsh-team-archive-list' },
+                      ...historyArchive.map((entry, index) => {
+                        const brief = String(entry.task ?? '').trim().replace(/\s+/g, ' ');
+                        const taskBrief = brief.length > 80 ? `${brief.slice(0, 79)}…` : brief
+                        const status = STATUS_BY_ID.get(normalizeStatus(entry.status))
+                        return h(
+                          'li',
+                          { key: `${entry.at}-${index}`, className: 'dsh-team-archive-row', 'data-archive-item': entry.at },
+                          h(
+                            'div',
+                            { className: 'dsh-team-archive-head' },
+                            h('span', { className: 'dsh-team-board-time' }, formatClock(entry.archivedAt ?? entry.at)),
+                            status === undefined
+                              ? null
+                              : h('span', { className: 'dsh-team-archive-status' }, t(status.labelKey)),
+                            h(
+                              'button',
+                              {
+                                type: 'button',
+                                className: 'dsh-team-btn is-small',
+                                title: `${t('titleArchiveRestore')}: ${taskBrief}`,
+                                'aria-label': `${t('archiveRestore')}: ${taskBrief}`,
+                                'data-archive-restore': entry.at,
+                                onClick: () => restoreArchived(entry),
+                              },
+                              t('archiveRestore'),
+                            ),
+                          ),
+                          h('p', { className: 'dsh-team-board-text', title: entry.task }, entry.task),
+                        )
+                      }),
+                    ),
               ),
         ),
         backButton('history-back'),
@@ -3171,6 +4190,28 @@ window.__ModuleLoader__.load({
     exports.readHistory = readHistory
     exports.writeHistory = writeHistory
     exports.addHistoryEntry = addHistoryEntry
+    exports.readHistoryArchive = readHistoryArchive
+    exports.writeHistoryArchive = writeHistoryArchive
+    exports.moveToArchive = moveToArchive
+    exports.restoreFromArchive = restoreFromArchive
+    exports.HISTORY_LIMIT = HISTORY_LIMIT
+    exports.HISTORY_ARCHIVE_LIMIT = HISTORY_ARCHIVE_LIMIT
+    exports.PRESET_LIMIT = PRESET_LIMIT
+    exports.planSignature = planSignature
+    exports.normalizeModelValue = normalizeModelValue
+    exports.modelFieldError = modelFieldError
+    exports.normalizeRoleModels = normalizeRoleModels
+    exports.compactRoleModels = compactRoleModels
+    exports.roleModelLine = roleModelLine
+    exports.readRoleModels = readRoleModels
+    exports.writeRoleModels = writeRoleModels
+    exports.readSettings = readSettings
+    exports.writeSettings = writeSettings
+    exports.normalizePresetName = normalizePresetName
+    exports.normalizePresets = normalizePresets
+    exports.presetFromState = presetFromState
+    exports.readPresets = readPresets
+    exports.writePresets = writePresets
     exports.userTemplateFromState = userTemplateFromState
     exports.serializeUserTemplates = serializeUserTemplates
     exports.parseUserTemplates = parseUserTemplates

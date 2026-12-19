@@ -111,7 +111,7 @@ test('вкладки переносятся, шаблоны в сетке, ст�
   assert.match(css, /\.dsh-team-templates\{[^}]*repeat\(auto-fit, minmax\(min\(100%, 224px\), 1fr\)\)/)
 })
 
-test('версия 1.3.0', () => {
+test('версия 1.4.0', () => {
   assert.match(PACKAGE.version, /^\d+\.\d+\.\d+$/)
-  assert.equal(PACKAGE.version, '1.3.0')
+  assert.equal(PACKAGE.version, '1.4.0')
 })

@@ -68,6 +68,31 @@ const FILLED = {
   parallel: false,
   values: { workspace: 'E:\\Projects\\dsh', plugin: 'dsh-team', session: 'a1b2c3' },
   checklist: { scope: true, diff: true, tests: true, report: true },
+  roleModels: {
+    tester: { provider: 'deepseek', model: 'deepseek-chat' },
+    checker: { provider: 'deepseek', model: 'deepseek-reasoner' },
+  },
+  presets: [
+    {
+      id: 'preset-demo-1',
+      name: 'Команда ревью',
+      roles: { checker: true, security: true },
+      parallel: true,
+      roleModels: { checker: { provider: 'deepseek', model: 'deepseek-reasoner' } },
+      at: '2026-12-07T09:00:00.000Z',
+    },
+  ],
+  showArchive: true,
+  historyArchive: [
+    {
+      task: 'Аудит старого плагина: риски и пробелы в тестах.',
+      roles: { researcher: true, checker: true },
+      parallel: true,
+      status: 'done',
+      at: '2026-12-05T09:00:00.000Z',
+      archivedAt: '2026-12-06T09:00:00.000Z',
+    },
+  ],
   userTemplates: [
     {
       id: 'user-demo-1',

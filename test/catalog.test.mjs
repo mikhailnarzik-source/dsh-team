@@ -171,7 +171,7 @@ test('UI каталога: пустой результат поиска — по
   assert.equal(textsOf(state).join(' ').includes(t('searchEmpty')), true)
 })
 
-test('версия 1.3.0, prompts публикуется в пакете', () => {
-  assert.equal(PACKAGE_JSON.version, '1.3.0')
+test('версия 1.4.0, prompts публикуется в пакете', () => {
+  assert.equal(PACKAGE_JSON.version, '1.4.0')
   assert.ok(PACKAGE_JSON.files.includes('prompts'), 'package.json публикует prompts')
 })

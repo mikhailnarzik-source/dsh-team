@@ -94,8 +94,8 @@ test('вкладка «Собрать»: пять шагов, шаблоны с�
   const built = renderTeam(client, {}, sessionsProps())
   const buildPage = built.page
   const cards = findAll(buildPage, (element) => element.type === 'section' && String(element.props.className ?? '').startsWith('dsh-team-card'))
-  assert.equal(cards.length, 6, 'шаблон, задача, значения, команда, отправка и предпросмотр')
-  assert.equal(findAll(buildPage, (element) => element.props.className === 'dsh-team-card-bar').length, 6, 'полоска у заголовка')
+  assert.equal(cards.length, 7, 'шаблон, задача, значения, команда, план и подтверждение, отправка и предпросмотр')
+  assert.equal(findAll(buildPage, (element) => element.props.className === 'dsh-team-card-bar').length, 7, 'полоска у заголовка')
   const buildText = textsOf(buildPage).join(' ')
   for (const key of ['stepTemplate', 'stepTask', 'stepValues', 'stepTeam', 'stepSend']) {
     assert.ok(buildText.includes(t(key)), `шаг ${key}`)
@@ -237,7 +237,7 @@ test('тексты: длинные абзацы по ширине, слова н
   assert.match(css, /\.dsh-team-notice\{[^}]*text-align:justify/, 'уведомление по ширине')
 })
 
-test('версия 1.3.0', () => {
+test('версия 1.4.0', () => {
   assert.match(PACKAGE.version, /^\d+\.\d+\.\d+$/)
-  assert.equal(PACKAGE.version, '1.3.0')
+  assert.equal(PACKAGE.version, '1.4.0')
 })
